@@ -2953,6 +2953,8 @@
               PLAYLIST_NOT_FOUND: '서버에서 이 계정의 목록을 찾지 못했습니다. 새로고침 후 확인해 주세요.',
               INVALID_PLAYLIST_DATA: '목록 ID 또는 버전이 유효하지 않습니다. 새로고침 후 시도해 주세요.',
               PLAYLIST_SAVE_BUSY: '서버가 다른 저장을 처리 중입니다. 잠시 후 다시 시도해 주세요.',
+              DELETE_CHECK_FAILED: '응답 지연 후 내 목록을 확인하지 못했습니다. 잠시 후 목록을 새로고침해 주세요.',
+              DELETE_STILL_PRESENT: '다시 확인한 시점에 목록이 남아 있습니다. 잠시 후 목록을 새로고침해 주세요.',
               GAS_DELETE_TIMEOUT: 'Apps Script의 삭제 응답이 시간 안에 오지 않았습니다. (GAS_DELETE_TIMEOUT)',
               GAS_DELETE_HTTP_ERROR: `Apps Script가 HTTP 오류를 반환했습니다${error.gasStatus ? ' (' + error.gasStatus + ')' : ''}. (GAS_DELETE_HTTP_ERROR)`,
               GAS_DELETE_INVALID_RESPONSE: 'Apps Script가 예상한 JSON 대신 다른 응답을 반환했습니다. (GAS_DELETE_INVALID_RESPONSE)',
@@ -2997,7 +2999,7 @@
         this.status = document.getElementById('playlistAuthStatus');
         this.view.createOnServer = payload => this.createPlaylist(payload);
         this.view.updateOnServer = async payload => this.toPlaylist((await this.callPlaylist('/playlist/update', payload)).playlist);
-        this.view.deleteOnServer = payload => this.callPlaylist('/playlist/delete', payload);
+        this.view.deleteOnServer = payload => this.deletePlaylist(payload);
         this.view.refreshMine = () => this.loadMine();
         this.signOut.onclick = () => this.view.requestLeave(() => this.clearSession(''));
       }
@@ -3095,7 +3097,10 @@
           this.expireSession();
           throw new Error('Session expired');
         }
-        const data = await response.json().catch(() => null);
+        const data = await response.json().catch(error => {
+          if (path === '/playlist/delete' && error.name === 'TimeoutError') throw error;
+          return null;
+        });
         if (credential !== this.credential) throw new Error('Session changed');
         if (!response.ok || data?.success !== true) {
           throw Object.assign(new Error('Request failed'), {
@@ -3104,6 +3109,30 @@
           });
         }
         return data;
+      }
+
+      async deletePlaylist(payload) {
+        const credential = this.credential;
+        try {
+          await this.callPlaylist('/playlist/delete', payload);
+        } catch (error) {
+          if (credential !== this.credential ||
+              (error.code !== 'GAS_DELETE_TIMEOUT' && error.name !== 'TimeoutError')) throw error;
+          // A timeout leaves the write outcome unknown. Never repeat the write.
+          if (this.view.openId === payload.playlist_id) {
+            this.view.deleteStatus.textContent = '응답이 늦어 내 목록에서 삭제 결과를 확인하는 중…';
+          }
+          const data = await this.callPlaylist('/playlist/mine').catch(() => null);
+          if (credential !== this.credential) throw error;
+          const lists = data?.playlists;
+          if (!Array.isArray(lists) || !lists.every(row =>
+            typeof row?.playlist_id === 'string' && row.playlist_id.trim())) {
+            throw Object.assign(new Error('Delete check failed'), { code: 'DELETE_CHECK_FAILED' });
+          }
+          if (lists.some(row => row.playlist_id === payload.playlist_id)) {
+            throw Object.assign(new Error('Playlist still present'), { code: 'DELETE_STILL_PRESENT' });
+          }
+        }
       }
 
       toPlaylist(record) {
