@@ -1030,6 +1030,66 @@
       choke: { name: '치카치카 쵸케', dbId: '쵸케' }
     };
 
+    // Read-only diagnostics. Positions refer to parsed data, not physical sheet rows.
+    class DbDiagnostics {
+      #issues = new Map();
+
+      #add(kind, sample) {
+        if (!this.#issues.has(kind)) this.#issues.set(kind, { count: 0, examples: [] });
+        const issue = this.#issues.get(kind);
+        issue.count++;
+        if (issue.examples.length < 5) issue.examples.push(sample);
+      }
+
+      static inspect(dbName, requiredHeaders, parsed, rows) {
+        const report = new DbDiagnostics();
+        const fields = parsed.meta?.fields || [];
+        for (const field of requiredHeaders) {
+          if (!fields.includes(field)) report.#add('필수 열 누락', field);
+        }
+        for (const error of parsed.errors || []) {
+          report.#add('TSV 파싱 오류', { code: error.code, parserRow: error.row });
+        }
+
+        const primary = { video: 'video_id', song: 'song_id', log: 'log_id' }[dbName];
+        const ids = requiredHeaders.filter(field => field.endsWith('_id') && fields.includes(field));
+        const seen = new Map();
+        rows.forEach((row, index) => {
+          for (const field of ids) {
+            const value = row[field];
+            if (!String(value ?? '').trim()) {
+              report.#add('빈 ID · ' + field, { position: index + 1 });
+            } else if (field === primary) {
+              // Match the original untrimmed keys. Repeated references in logs are valid.
+              if (seen.has(value)) {
+                report.#add('중복 ID · ' + field, {
+                  id: value, firstPosition: seen.get(value), position: index + 1
+                });
+              } else {
+                seen.set(value, index + 1);
+              }
+            }
+          }
+        });
+        report.flush(dbName);
+      }
+
+      missingLink(log, index, video, song) {
+        const missing = !video && !song ? '영상과 노래' : !video ? '영상' : '노래';
+        this.#add(missing + ' 연결 실패', {
+          position: index + 1, log_id: log.log_id, video_id: log.video_id, song_id: log.song_id
+        });
+      }
+
+      flush(dbName) {
+        if (!this.#issues.size) return;
+        try {
+          console.warn('[DB 진단] ' + dbName, Object.fromEntries(this.#issues));
+        } catch {
+          // Console failures must not interrupt loading or trigger additional requests.
+        }
+      }
+    }
     // =========================================================================
     // 💾 2. 데이터 매니저 
     // =========================================================================
@@ -1107,51 +1167,83 @@
           )
         ]);
 
-        const videoMap = {}; videoRes.forEach(v => videoMap[v.video_id] = v);
-        const songMap = {}; songRes.forEach(s => songMap[s.song_id] = s);
-
-        this.#allSongs = logRes.map((log, idx) => {
-          const video = videoMap[log.video_id];
-          const song = songMap[log.song_id];
-          if (!video || !song) return null;
-
-          const lang = (song.lang || 'JA').toUpperCase();
-          let title = song.title_primary || song.title_original || '';
-          let artist = song.artist_primary || song.artist_original || '';
-
-          if (song.title_ko_translation && song.title_ko_translation.trim() !== '') title = `${title} (${song.title_ko_translation})`;
-          else if (song.title_ko_reading && song.title_ko_reading.trim() !== '') title = `${title} (${song.title_ko_reading})`;
-
-          if (lang === 'JA' && song.artist_ko && song.artist_ko !== artist) artist = `${artist} (${song.artist_ko})`;
-
-          const start = Utils.timeToSeconds(log.start_time || '0:00') || 0;
-          let end = Utils.timeToSeconds(log.end_time || '') || 0;
-          let endTimeRaw = log.end_time || '';
-
-          if (end === 0 && song.duration) {
-            const dur = Utils.timeToSeconds(song.duration) || 0;
-            if (dur > 0) { end = start + dur + 5; endTimeRaw = Utils.secondsToTimeStr(end) + ' (자동)'; }
-          }
-          if (!endTimeRaw || endTimeRaw === '0:00') endTimeRaw = '0:00 (정보 없음)';
-
-          const date = Utils.formatDate(video.stream_date);
-          const videoTitle = video.video_title || '';
-          const searchText = Utils.createSearchText([title, song.title_original, song.title_ko_reading, song.title_ko_translation, artist, song.artist_original, song.artist_ko, song.search_keywords, song.source_work, date, videoTitle, log.perf_note, log.log_id, log.song_id]);
-
-          let actualStreamers = (log.singer_id || video.streamer_id || '').split(',').map(s => s.trim());
-
-          return {
-            id: log.log_id || `L-temp-${idx}`, logId: log.log_id, songId: log.song_id,
-            title, artist, work: song.source_work || '', sourceType: song.source_type || '', lang,
-            date, start, end, startTimeRaw: log.start_time || '0:00', endTimeRaw, duration: Math.max(0, end - start),
-            rawVideoId: log.video_id, videoTitle, videoId: video.youtube_video_id, streamers: actualStreamers, searchText
-          };
-        }).filter(Boolean);
+        const videoMap = this.#indexRows(videoRes, 'video_id');
+        const songMap = this.#indexRows(songRes, 'song_id');
+        const links = new DbDiagnostics();
+        this.#allSongs = this.#joinLogs(logRes, videoMap, songMap, links);
+        links.flush('log');
 
         this.#allSongs.sort((a, b) => a.date.localeCompare(b.date) || a.logId.localeCompare(b.logId, undefined, {numeric:true}) || a.start - b.start);
         this.#initializeMainSortStates();
-        
+
         this.#updateCaches();
+      }
+
+      #indexRows(rows, key) {
+        const index = {};
+        // Preserve the original last-row-wins behavior for duplicate IDs.
+        for (const row of rows) index[row[key]] = row;
+        return index;
+      }
+
+      #joinLogs(logs, videoMap, songMap, links) {
+        const records = [];
+        logs.forEach((log, idx) => {
+          const video = videoMap[log.video_id];
+          const song = songMap[log.song_id];
+          if (!video || !song) {
+            links.missingLink(log, idx, video, song);
+            return;
+          }
+          // Temporary IDs use the source index even after an earlier row was skipped.
+          records.push(this.#createRecord(log, idx, video, song));
+        });
+        return records;
+      }
+
+      #songLabels(song) {
+        const lang = (song.lang || 'JA').toUpperCase();
+        let title = song.title_primary || song.title_original || '';
+        let artist = song.artist_primary || song.artist_original || '';
+
+        if (song.title_ko_translation && song.title_ko_translation.trim() !== '') title = `${title} (${song.title_ko_translation})`;
+        else if (song.title_ko_reading && song.title_ko_reading.trim() !== '') title = `${title} (${song.title_ko_reading})`;
+
+        if (lang === 'JA' && song.artist_ko && song.artist_ko !== artist) artist = `${artist} (${song.artist_ko})`;
+        return { lang, title, artist };
+      }
+
+      #playbackTimes(log, song) {
+        const start = Utils.timeToSeconds(log.start_time || '0:00') || 0;
+        let end = Utils.timeToSeconds(log.end_time || '') || 0;
+        let endTimeRaw = log.end_time || '';
+
+        if (end === 0 && song.duration) {
+          const dur = Utils.timeToSeconds(song.duration) || 0;
+          if (dur > 0) { end = start + dur + 5; endTimeRaw = Utils.secondsToTimeStr(end) + ' (자동)'; }
+        }
+        if (!endTimeRaw || endTimeRaw === '0:00') endTimeRaw = '0:00 (정보 없음)';
+        return { start, end, endTimeRaw };
+      }
+
+      #createRecord(log, idx, video, song) {
+        const { lang, title, artist } = this.#songLabels(song);
+        const { start, end, endTimeRaw } = this.#playbackTimes(log, song);
+        const date = Utils.formatDate(video.stream_date);
+        const videoTitle = video.video_title || '';
+        const searchText = Utils.createSearchText([
+          title, song.title_original, song.title_ko_reading, song.title_ko_translation,
+          artist, song.artist_original, song.artist_ko, song.search_keywords,
+          song.source_work, date, videoTitle, log.perf_note, log.log_id, log.song_id
+        ]);
+        const actualStreamers = (log.singer_id || video.streamer_id || '').split(',').map(s => s.trim());
+
+        return {
+          id: log.log_id || `L-temp-${idx}`, logId: log.log_id, songId: log.song_id,
+          title, artist, work: song.source_work || '', sourceType: song.source_type || '', lang,
+          date, start, end, startTimeRaw: log.start_time || '0:00', endTimeRaw, duration: Math.max(0, end - start),
+          rawVideoId: log.video_id, videoTitle, videoId: video.youtube_video_id, streamers: actualStreamers, searchText
+        };
       }
 
       #fetchTSV(url, requiredHeaders = [], dbName = 'unknown') {
@@ -1198,6 +1290,7 @@
                     );
 
                     resolve(data);
+                    DbDiagnostics.inspect(dbName, requiredHeaders, res, data);
                   },
 
                   error: err => fail(err)
@@ -1252,7 +1345,7 @@
           if (!songMap.has(song.songId)) {
             songMap.set(song.songId, { 
               songId: song.songId, title: song.title, artist: song.artist, 
-              searchText: song.searchText, lang: song.lang, sourceType: song.sourceType, 
+              lang: song.lang, sourceType: song.sourceType,
               playEvents: []
             });
           }
@@ -1260,7 +1353,7 @@
           entry.playEvents.push({ 
             date: song.date, videoId: song.videoId, start: song.start, end: song.end, 
             id: song.id, startRaw: song.startTimeRaw, endRaw: song.endTimeRaw, 
-            rawVideoId: song.rawVideoId, videoTitle: song.videoTitle 
+            rawVideoId: song.rawVideoId, videoTitle: song.videoTitle, searchText: song.searchText
           });
         });
 
@@ -1268,6 +1361,7 @@
           item.playEvents.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id, undefined, {numeric:true}) || a.start - b.start);
           return { 
             ...item, playCount: item.playEvents.length,
+            searchText: this.#statsSearchText(item.playEvents),
             firstDate: item.playEvents[0]?.date || '', lastDate: item.playEvents[item.playEvents.length-1]?.date || '', 
             firstId: item.playEvents[0]?.id || '', lastId: item.playEvents[item.playEvents.length-1]?.id || '' 
           };
@@ -1279,7 +1373,11 @@
       }
 
       getSongsByLogId() {
-        return new Map(this.#allSongs.filter(song => song.logId).map(song => [String(song.logId), song]));
+        const byId = new Map();
+        for (const song of this.#allSongs) {
+          if (song.logId) byId.set(String(song.logId), song);
+        }
+        return byId;
       }
 
       getMainSongs() {
@@ -1361,6 +1459,10 @@
         return a.title.localeCompare(b.title, 'ko'); 
       }
 
+      #statsSearchText(events) {
+        return events.map(ev => ev.searchText + ' ' + Utils.formatShortDate(ev.date)).join(' ');
+      }
+
       getFilteredStats() {
         const { search, lang, sort, videoId } = this.statsFilters;
         const queries = Utils.getSearchQueries(search);
@@ -1373,8 +1475,8 @@
             if (events.length === 0) return acc;
           }
           if (queries.length > 0) {
-            const dText = events.map(ev => `${ev.date} ${Utils.formatShortDate(ev.date)} ${ev.videoTitle||''}`).join(' ');
-            if (!Utils.matchesSearch(Utils.createSearchText([item.searchText, dText]), queries)) return acc;
+            const text = videoId === 'ALL' ? item.searchText : this.#statsSearchText(events);
+            if (!Utils.matchesSearch(text, queries)) return acc;
           }
           acc.push(videoId === 'ALL' ? item : {
             ...item, playCount: events.length, playEvents: events,
@@ -1409,7 +1511,8 @@
       #player = null;
       #playlist = [];
       #currentIndex = -1;
-      #currentSongId = null;
+      #currentSong = null;
+      #started = false;
       #timerCheck = null;
       #retryTimeout = null;
       #isReady = false;
@@ -1423,13 +1526,13 @@
 
       get isReady() { return this.#isReady; }
       get playlist() { return this.#playlist; }
-      get currentSongId() { return this.#currentSongId; }
+      get currentSongId() { return this.#currentSong?.id ?? null; }
       get currentIndex() { return this.#currentIndex; }
 
       updatePlaylist(newSongs) {
         this.#playlist = newSongs;
-        if (this.#currentSongId) {
-          this.#currentIndex = this.#playlist.findIndex(s => s.id === this.#currentSongId);
+        if (this.currentSongId) {
+          this.#currentIndex = this.#playlist.findIndex(s => s.id === this.currentSongId);
         } else {
           this.#currentIndex = this.#playlist.length > 0 ? 0 : -1;
         }
@@ -1450,28 +1553,30 @@
       }
 
       #onStateChange(event) {
+        const song = this.#currentSong;
+        if (!song || this.#retryTimeout || !this.#matchesVideo(song)) return;
         if (event.data === YT.PlayerState.ENDED) {
-          this.#clearMonitor();
-          if (this.#onNextCallback) this.#onNextCallback();
+          if (this.#started) this.#finishSong();
+          return;
         }
         if (event.data === YT.PlayerState.PLAYING) {
-          const song = this.#playlist[this.#currentIndex];
-          if (song && song.start > 0 && !this.#isSeekingForced) {
+          if (song.start > 0 && !this.#isSeekingForced) {
             if (this.#player.getCurrentTime() < song.start - 3) {
               this.#player.seekTo(song.start, true);
               this.#isSeekingForced = true;
             }
           }
+          this.#startMonitor(song);
         }
       }
 
       cue(index) {
         if (index < 0 || index >= this.#playlist.length) return;
-        this.#clearMonitor();
+        this.#cancelPlayback();
         this.#isSeekingForced = false;
         this.#currentIndex = index;
         const song = this.#playlist[index];
-        this.#currentSongId = song.id;
+        this.#currentSong = song;
         if (this.#isReady && this.#player && typeof this.#player.cueVideoById === 'function') {
           this.#currentVideoId = song.videoId;
           this.#player.cueVideoById({ videoId: song.videoId, startSeconds: Math.max(0, song.start || 0) });
@@ -1480,38 +1585,48 @@
 
       play(index, cueOnly = false) {
         if (index < 0 || index >= this.#playlist.length) return;
-        this.#clearMonitor();
+        this.#cancelPlayback();
         this.#isSeekingForced = false;
         this.#currentIndex = index;
         const song = this.#playlist[index];
-        this.#currentSongId = song.id;
-        
-        if (this.#retryTimeout) { clearTimeout(this.#retryTimeout); this.#retryTimeout = null; }
+        this.#currentSong = song;
 
         const targetStart = Math.max(0, song.start || 0);
 
         if (this.#isReady && this.#player) {
           if (this.#currentVideoId === song.videoId && typeof this.#player.seekTo === 'function') {
             this.#player.seekTo(targetStart, true);
-            if (!cueOnly) this.#player.playVideo();
+            if (!cueOnly) {
+              this.#player.playVideo();
+              // 같은 영상 안에서 이동하면 PLAYING 이벤트가 다시 오지 않을 수 있다.
+              this.#startMonitor(song);
+            }
           } else if (typeof this.#player.loadVideoById === 'function') {
             this.#currentVideoId = song.videoId;
             if (cueOnly) this.#player.cueVideoById({ videoId: song.videoId, startSeconds: targetStart });
             else this.#player.loadVideoById({ videoId: song.videoId, startSeconds: targetStart });
           }
         } else {
-          const savedId = song.id;
-          this.#retryTimeout = setTimeout(() => { if (this.#currentSongId === savedId) this.play(index, cueOnly); }, CONFIG.RETRY_DELAY);
-          return;
+          this.#retryTimeout = setTimeout(() => {
+            this.#retryTimeout = null;
+            if (this.#currentSong === song) this.play(this.#currentIndex, cueOnly);
+          }, CONFIG.RETRY_DELAY);
         }
-        this.#startMonitor(song);
       }
 
-      pause() { if (this.#player && typeof this.#player.pauseVideo === 'function') this.#player.pauseVideo(); }
-      
-      stop() {
+      #cancelPlayback() {
         this.#clearMonitor();
+        this.#started = false;
         if (this.#retryTimeout) { clearTimeout(this.#retryTimeout); this.#retryTimeout = null; }
+      }
+
+      pause() {
+        this.#cancelPlayback();
+        this.#player?.pauseVideo?.();
+      }
+
+      stop() {
+        this.#cancelPlayback();
         if (this.#player && typeof this.#player.stopVideo === 'function') this.#player.stopVideo();
       }
 
@@ -1519,23 +1634,38 @@
         if (this.#timerCheck) { clearInterval(this.#timerCheck); this.#timerCheck = null; }
       }
 
-      #startMonitor(song) {
+      #matchesVideo(song) {
+        const id = this.#player.getVideoData?.()?.video_id;
+        return !id || id === song.videoId;
+      }
+
+      #finishSong() {
         this.#clearMonitor();
-        this.#timerCheck = setInterval(() => {
-          if (this.#player && typeof this.#player.getCurrentTime === 'function') {
-            if (song.end > 0 && this.#player.getCurrentTime() >= song.end) {
-              this.#clearMonitor();
-              if (this.#onNextCallback) this.#onNextCallback();
-            }
+        this.#started = false;
+        this.#onNextCallback?.();
+      }
+
+      #startMonitor(song) {
+        const check = () => {
+          if (this.#currentSong !== song || !this.#matchesVideo(song)) return;
+          if (this.#player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+          const time = this.#player.getCurrentTime();
+          // 전환 직후 이전 곡의 시간이 남아 있어도 새 구간에 진입하기 전에는 넘기지 않는다.
+          if (!this.#started) {
+            if (time < song.start - 3 || (song.end > 0 && time >= song.end)) return;
+            this.#started = true;
           }
-        }, CONFIG.TIMER_INTERVAL);
+          if (song.end > 0 && time >= song.end) this.#finishSong();
+        };
+        if (!this.#timerCheck) this.#timerCheck = setInterval(check, CONFIG.TIMER_INTERVAL);
+        check();
       }
 
       reset() {
         this.stop();
         this.#playlist = []; 
         this.#currentIndex = -1; 
-        this.#currentSongId = null;
+        this.#currentSong = null;
         this.#isSeekingForced = false; 
         this.#currentVideoId = null;
       }
@@ -1578,13 +1708,14 @@
           height: '100%', width: '100%', videoId: videoId,
           playerVars: { 'autoplay': isMobile ? 0 : 1, 'controls': 1, 'start': start, 'rel': 0 },
           events: {
-            'onReady': (e) => { if (!isMobile) e.target.playVideo(); },
+            'onReady': (e) => { if (!isMobile && e.target === this.#player) e.target.playVideo(); },
             'onStateChange': (e) => this.#onStateChange(e, start, end)
           }
         });
       }
 
       #onStateChange(event, start, end) {
+        if (event.target !== this.#player) return;
         if (event.data === YT.PlayerState.PLAYING) {
           if (this.#player && start > 0 && !this.#isSeekingForced) {
             if (this.#player.getCurrentTime() < start - 3) {
@@ -1612,8 +1743,10 @@
       }
 
       close() {
+        const player = this.#player;
+        this.#player = null;
         this.#clearMonitor();
-        if (this.#player) { try { if (typeof this.#player.destroy === 'function') this.#player.destroy(); } catch (e) {} this.#player = null; }
+        try { player?.destroy?.(); } catch (e) {}
         this.#activeEventId = null;
         this.#isSeekingForced = false;
       }
@@ -1783,6 +1916,7 @@
       }
 
       showError(msg) {
+        this.clearStatsSummary();
         const emptyState = `<div class="empty-state" style="color: #e65c5c;">${Utils.escapeHtml(msg)}</div>`;
         this.els.playlist.innerHTML = emptyState;
         this.els.statsList.innerHTML = emptyState;
@@ -1947,6 +2081,7 @@
       }
 
       highlightActiveSong(songId) {
+        this.playlistRenderer.context.activeSongId = songId;
         this.els.playlist.querySelectorAll('.song-card.active').forEach(card => card.classList.remove('active'));
         this.els.playlist.querySelectorAll('.playing-icon').forEach(icon => icon.remove());
         
@@ -2026,16 +2161,19 @@
         this.playlistRenderer.render(songs, { activeSongId, onPlay, showStreamer });
       }
 
-      showStatsStreamerSelectionPrompt() {
+      clearStatsSummary() {
         this.els.statsSummary.textContent = '';
         this.els.statsSummary.style.display = 'none';
+      }
+
+      showStatsStreamerSelectionPrompt() {
+        this.clearStatsSummary();
         this.els.statsList.innerHTML = `<div class="empty-state">통계를 보고 싶은 스트리머를 선택해주세요!</div>`;
         requestAnimationFrame(() => { this.els.statsList.scrollTop = 0; });
       }
 
       showStatsUnavailablePrompt() {
-        this.els.statsSummary.textContent = '';
-        this.els.statsSummary.style.display = 'none';
+        this.clearStatsSummary();
         this.els.statsList.innerHTML = `<div class="empty-state">전체 재생목록은 통계를 지원하지 않습니다.</div>`;
         requestAnimationFrame(() => { this.els.statsList.scrollTop = 0; });
       }
@@ -2141,9 +2279,14 @@
       serverPlaylists = [];
       mineStatus = '';
       pendingLeave = null;
+      #suspendedDraft = null;
+      #playbackKeys = [];
 
       constructor({ onPlay, getSongContextColors, getExploreSongs, onPreview, getSongsByLogId }) {
-        this.onPlay = onPlay;
+        this.onPlay = (playlist, index, ...args) => {
+          this.#playbackKeys = this.#songKeys(playlist.songs);
+          onPlay(playlist, index, ...args);
+        };
         this.getSongContextColors = getSongContextColors;
         this.getExploreSongs = getExploreSongs;
         this.onPreview = onPreview;
@@ -2254,6 +2397,28 @@
         this.editorDivider.setAttribute('aria-valuenow', String(percent));
       }
 
+      // 행 번호는 누락 곡과 셔플에 따라 달라진다. 동일 기록은 원본 순서로 구별한다.
+      #songKeys(songs) {
+        const counts = new Map();
+        return songs.map(song => {
+          const occurrence = (counts.get(song.logId) || 0) + 1;
+          counts.set(song.logId, occurrence);
+          return JSON.stringify([song.logId, occurrence]);
+        });
+      }
+
+      detailPosition(index) {
+        const key = this.#playbackKeys[index];
+        return key ? this.detailKeys.indexOf(key) : -1;
+      }
+
+      #remapPlayback(playlist) {
+        if (this.playingId !== playlist.id) return;
+        const keys = this.#songKeys(playlist.songs);
+        const moved = new Map(this.draftItems.map((item, i) => [item.originalKey, keys[i]]));
+        this.#playbackKeys = this.#playbackKeys.map(key => key ? moved.get(key) : undefined);
+      }
+
       openEditor(playlist = null) {
         if (!this.accountId || (playlist && !playlist.mine)) return;
         this.editingPlaylist = playlist;
@@ -2263,7 +2428,9 @@
         this.editorTitle.value = playlist?.title ?? '';
         this.editorDescription.value = playlist?.description ?? '';
         this.editorPrivate.checked = playlist?.published === false;
-        this.draftItems = (playlist?.songs ?? []).map(song => ({ song }));
+        const songs = playlist?.songs ?? [];
+        const keys = this.#songKeys(songs);
+        this.draftItems = songs.map((song, i) => ({ song, originalKey: keys[i] }));
         this.originalDraft = this.readDraft();
         this.renderDraftItems();
         this.browse.hidden = true;
@@ -2453,6 +2620,15 @@
         }
       }
 
+      suspendDraft() {
+        if (this.editor.hidden || !this.isDraftDirty() || this.draftOwner !== this.accountId) return false;
+        this.#suspendedDraft = {
+          owner: this.accountId, playlist: this.editingPlaylist, draft: this.readDraft(),
+          items: this.draftItems, request: this.createRequest
+        };
+        return true;
+      }
+
       setAccount(accountId) {
         this.accountId = accountId;
         this.serverPlaylists = [];
@@ -2464,6 +2640,20 @@
           if (this.editor.hidden) this.browse.hidden = false;
         }
         this.renderBrowse();
+        if (accountId && this.#suspendedDraft) {
+          const saved = this.#suspendedDraft;
+          this.#suspendedDraft = null;
+          window.removeEventListener('beforeunload', this.warnBeforeUnload);
+          if (saved.owner !== accountId) return;
+          this.openEditor(saved.playlist);
+          this.editorTitle.value = saved.draft.title;
+          this.editorDescription.value = saved.draft.description;
+          this.editorPrivate.checked = !saved.draft.published;
+          this.draftItems = saved.items;
+          this.createRequest = saved.request;
+          this.renderDraftItems();
+          this.editorStatus.textContent = '저장하지 않은 편집 내용을 복원했습니다.';
+        }
       }
 
       clearAccountContent() {
@@ -2477,7 +2667,9 @@
         this.description.textContent = '';
         this.meta.textContent = '';
         this.songs.replaceChildren();
+        this.detailKeys = [];
         this.playAll.onclick = null;
+        if (this.playShuffle) this.playShuffle.onclick = null;
         this.editButton.onclick = null;
         this.deleteButton.onclick = null;
         this.editorTitle.value = '';
@@ -2490,6 +2682,7 @@
         this.originalDraft = null;
         this.editingPlaylist = null;
         this.createRequest = null;
+        if (this.#suspendedDraft) window.addEventListener('beforeunload', this.warnBeforeUnload);
       }
 
       setServerLists(lists, status = '') {
@@ -2583,6 +2776,7 @@
               })
             : await this.createOnServer({ ...payload, request_id: this.createRequest.id });
           if (this.accountId !== this.draftOwner) throw new Error('Session changed');
+          this.#remapPlayback(playlist);
           this.onPlaylistSaved(playlist);
           this.serverPlaylists = [playlist, ...this.serverPlaylists.filter(entry => entry.id !== playlist.id)];
           if (!playlist.published) {
@@ -2594,9 +2788,18 @@
           if (this.leaveDialog.open) this.finishLeave(() => this.finishSave(playlist));
           else this.finishSave(playlist);
         } catch (error) {
-          status.textContent = error.code === 'VERSION_CONFLICT'
-            ? '서버에서 목록이 변경되었습니다. 편집 내용은 남아 있습니다. 최신 목록을 다시 열어 주세요.'
-            : '서버에 저장하지 못했습니다. 편집 내용은 그대로 남아 있습니다.';
+          if (this.accountId !== this.draftOwner) return;
+          if (error.code === 'VERSION_CONFLICT') {
+            this.openId = null;
+            status.textContent = '서버에서 변경된 목록을 불러오는 중…';
+            const refreshed = await this.refreshMine();
+            if (this.accountId !== this.draftOwner) return;
+            status.textContent = refreshed
+              ? '서버에서 목록이 변경되었습니다. 편집 내용은 남아 있습니다. 필요한 내용을 복사한 뒤 편집을 닫고 내 목록에서 최신 항목을 열어 주세요.'
+              : '최신 목록을 불러오지 못했습니다. 편집 내용은 남아 있습니다. 다시 시도해 주세요.';
+          } else {
+            status.textContent = '서버에 저장하지 못했습니다. 편집 내용은 그대로 남아 있습니다.';
+          }
         } finally {
           this.saving = false;
           this.editor.inert = false;
@@ -2686,6 +2889,7 @@
 
       openDetail(playlist) {
         this.openId = playlist.id;
+        this.detailKeys = this.#songKeys(playlist.songs);
         this.title.textContent = playlist.title;
         this.description.textContent = playlist.description;
         this.meta.textContent = [
@@ -2776,8 +2980,9 @@
       highlightPlaying(playlistId, index) {
         this.playingId = playlistId;
         this.playingIndex = index;
+        const position = this.detailPosition(index);
         this.songs.querySelectorAll('button').forEach((row, rowIndex) => {
-          if (this.openId === playlistId && rowIndex === index) row.setAttribute('aria-current', 'true');
+          if (this.openId === playlistId && rowIndex === position) row.setAttribute('aria-current', 'true');
           else row.removeAttribute('aria-current');
         });
       }
@@ -2793,6 +2998,7 @@
         this.view.createOnServer = payload => this.createPlaylist(payload);
         this.view.updateOnServer = async payload => this.toPlaylist((await this.callPlaylist('/playlist/update', payload)).playlist);
         this.view.deleteOnServer = payload => this.callPlaylist('/playlist/delete', payload);
+        this.view.refreshMine = () => this.loadMine();
         this.signOut.onclick = () => this.view.requestLeave(() => this.clearSession(''));
       }
 
@@ -2846,13 +3052,20 @@
           this.button.hidden = true;
           this.signOut.hidden = false;
           this.status.textContent = '';
-          this.expiryTimer = setTimeout(() => this.clearSession('로그인이 만료되었습니다. 다시 로그인해 주세요.'), Math.min(expiresIn, 3600000));
+          this.expiryTimer = setTimeout(() => this.expireSession(), Math.min(expiresIn, 3600000));
           void this.loadMine();
         } catch {
           this.status.textContent = '로그인 서버에 연결하지 못했습니다. 다시 시도해 주세요.';
         } finally {
           this.verifying = false;
         }
+      }
+
+      expireSession() {
+        const suspended = this.view.suspendDraft();
+        this.clearSession(suspended
+          ? '로그인이 만료되었습니다. 이 탭에서 같은 계정으로 다시 로그인하면 편집 내용이 복원됩니다.'
+          : '로그인이 만료되었습니다. 다시 로그인해 주세요.');
       }
 
       clearSession(message) {
@@ -2879,7 +3092,7 @@
         });
         if (credential !== this.credential) throw new Error('Session changed');
         if (response.status === 401) {
-          this.clearSession('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+          this.expireSession();
           throw new Error('Session expired');
         }
         const data = await response.json().catch(() => null);
@@ -2920,20 +3133,28 @@
 
       async loadMine() {
         const credential = this.credential;
-        this.view.setServerLists([], '내 플레이리스트를 불러오는 중…');
+        const request = Symbol();
+        this.mineRequest = request;
+        const previous = new Set(this.view.serverPlaylists);
+        this.view.setServerLists(this.view.serverPlaylists, '내 플레이리스트를 불러오는 중…');
         try {
           const data = await this.callPlaylist('/playlist/mine');
           await this.view.songsReady;
-          if (credential !== this.credential) return;
+          if (credential !== this.credential || request !== this.mineRequest) return false;
           const lists = data.playlists.map(record => this.toPlaylist(record))
             .filter(playlist => !this.view.deletedPlaylistIds.has(playlist.id));
-          if (credential === this.credential) {
-            const byId = new Map(lists.map(list => [list.id, list]));
-            this.view.serverPlaylists.forEach(list => byId.set(list.id, list));
-            this.view.setServerLists([...byId.values()]);
-          }
+          const byId = new Map(lists.map(list => [list.id, list]));
+          // 조회를 시작한 뒤 저장한 항목만 서버 응답보다 우선한다.
+          this.view.serverPlaylists.forEach(list => {
+            if (!previous.has(list)) byId.set(list.id, list);
+          });
+          this.view.setServerLists([...byId.values()]);
+          return true;
         } catch {
-          if (credential === this.credential) this.view.setServerLists(this.view.serverPlaylists, '서버에서 내 목록을 불러오지 못했습니다. 다시 로그인해 주세요.');
+          if (credential === this.credential && request === this.mineRequest) {
+            this.view.setServerLists(this.view.serverPlaylists, '서버에서 내 목록을 불러오지 못했습니다. 다시 로그인해 주세요.');
+          }
+          return false;
         }
       }
 
@@ -3157,6 +3378,8 @@
       }
 
       renderStatistics() {
+        // 전체 범위에서는 필터 변경과 지연된 검색도 멤버 선택 안내를 유지한다.
+        if (this.data.mainScopeKey === 'ALL') return;
         if (this.data.getStreamerSongs().length === 0) { this.ui.showError('집계할 데이터가 없습니다.'); return; }
         const list = this.data.getFilteredStats();
         this.statsPlayer.close(); this.ui.removeStatsPlayerDOM();
