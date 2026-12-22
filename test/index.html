@@ -307,6 +307,9 @@
     .saved-playlists-toolbar .saved-playlists-primary:disabled { opacity: 0.55; cursor: default; }
     .saved-playlists-detail-header { display: grid; gap: 5px; padding: 2px 0 10px; border-bottom: 1px solid var(--border); }
     .saved-playlists-detail-header .saved-playlists-heading { font-size: 1.15rem; }
+    .saved-playlists-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .saved-playlists-title-row .saved-playlists-heading { flex: 1 1 180px; min-width: 0; }
+    .saved-playlists-title-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .saved-playlists-editor-toolbar .saved-playlists-heading { flex: 1; }
     #playlistEditorStatus { flex-basis: 100%; }
     .saved-playlists-row:focus-visible, #panel-playlists button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
@@ -330,7 +333,7 @@
       content: '▶ ';
       color: var(--song-primary);
     }
-    #savedPlaylistPlayAll:disabled { opacity: 0.55; cursor: default; }
+    #savedPlaylistPlayAll:disabled, #savedPlaylistPlayShuffle:disabled { opacity: 0.55; cursor: default; }
     .playlist-editor {
       display: grid; flex: 1; min-height: 0;
       grid-template-rows: minmax(0, var(--editor-top, 1fr)) 16px minmax(0, var(--editor-bottom, 1fr));
@@ -841,7 +844,6 @@
           <div class="saved-playlists-controls saved-playlists-toolbar" data-playlist-menu="detail">
             <button type="button" id="savedPlaylistsBack" class="filter-btn">← 목록</button>
             <div class="saved-playlists-controls">
-              <button type="button" id="savedPlaylistPlayAll" class="filter-btn saved-playlists-primary">전체 재생</button>
               <button type="button" id="savedPlaylistEdit" class="filter-btn" hidden>편집</button>
               <button type="button" id="savedPlaylistDelete" class="filter-btn" hidden>삭제</button>
             </div>
@@ -866,7 +868,13 @@
         <div id="savedPlaylistsDetail" class="saved-playlists-view right-panel-view" hidden>
           <p id="savedPlaylistDeleteStatus" class="saved-playlists-meta" role="status"></p>
           <div class="saved-playlists-detail-header">
-            <h2 id="savedPlaylistTitle" class="saved-playlists-heading" tabindex="-1"></h2>
+            <div class="saved-playlists-title-row">
+              <h2 id="savedPlaylistTitle" class="saved-playlists-heading" tabindex="-1"></h2>
+              <div class="saved-playlists-title-actions">
+                <button type="button" id="savedPlaylistPlayAll" class="filter-btn saved-playlists-primary">전체 재생</button>
+                <button type="button" id="savedPlaylistPlayShuffle" class="filter-btn">🔀 셔플 재생</button>
+              </div>
+            </div>
             <p id="savedPlaylistDescription" class="saved-playlists-meta"></p>
             <p id="savedPlaylistMeta" class="saved-playlists-meta"></p>
           </div>
@@ -942,9 +950,10 @@
        <div class="stats-list" id="statsList"></div>
      </div>
    </div>
+  </div>
 
-   <footer> Unofficial </footer>
-   <button id="backToTop" class="back-to-top" title="맨 위로 가기">↑</button>
+  <footer> Unofficial </footer>
+  <button id="backToTop" class="back-to-top" title="맨 위로 가기">↑</button>
   <script>
     // =========================================================================
     // ⚙️ 0. 전역 설정
@@ -1173,7 +1182,7 @@
         this.#allSongs = this.#joinLogs(logRes, videoMap, songMap, links);
         links.flush('log');
 
-        this.#allSongs.sort((a, b) => a.date.localeCompare(b.date) || a.logId.localeCompare(b.logId, undefined, {numeric:true}) || a.start - b.start);
+        this.#allSongs.sort((a, b) => a.date.localeCompare(b.date) || (a.logId ?? '').localeCompare(b.logId ?? '', undefined, {numeric:true}) || a.start - b.start);
         this.#initializeMainSortStates();
 
         this.#updateCaches();
@@ -1443,7 +1452,7 @@
           return true;
         });
 
-        if (sort === 'DATE_DESC') list.sort((a, b) => b.date.localeCompare(a.date) || b.logId.localeCompare(a.logId, undefined, {numeric:true}) || b.start - a.start);
+        if (sort === 'DATE_DESC') list.sort((a, b) => b.date.localeCompare(a.date) || (b.logId ?? '').localeCompare(a.logId ?? '', undefined, {numeric:true}) || b.start - a.start);
         else if (sort === 'TITLE_ASC') list.sort((a, b) => this.#sortByTitle(a, b)); 
         else if (sort === 'SHUFFLE') {
           if (!this.#mainShuffleOrders.has(this.#mainScopeKey)) {
@@ -1903,6 +1912,7 @@
         this.els.tabStats.classList.toggle('active', isStats);
         this.els.panelPlayer.hidden = tabId !== 'player';
         this.els.panelPlaylists.hidden = tabId !== 'playlists';
+        this.updateBackToTop();
       }
 
       toggleClearBtn(inputEl, btnEl) {
@@ -2086,7 +2096,7 @@
         this.els.playlist.querySelectorAll('.playing-icon').forEach(icon => icon.remove());
         
         if (!songId) return;
-        const targetCard = this.els.playlist.querySelector(`.song-card[data-song-id="${songId}"]`);
+        const targetCard = this.els.playlist.querySelector(`.song-card[data-song-id="${CSS.escape(songId)}"]`);
         if (targetCard) {
           targetCard.classList.add('active');
           const titleTrack = targetCard.querySelector('.song-info-main-track');
@@ -2258,11 +2268,17 @@
         });
       }
 
+      updateBackToTop() {
+        const { tabStats, panelPlayer, playlist, backToTop } = this.els;
+        const pos = tabStats.classList.contains('active') ? window.scrollY
+          : panelPlayer.hidden ? 0 : playlist.scrollTop;
+        backToTop.classList.toggle('show', pos > CONFIG.SCROLL_SHOW_POS);
+      }
+
       initScrollObserver() {
-        const toggleBtn = (scrollPos) => scrollPos > CONFIG.SCROLL_SHOW_POS ? this.els.backToTop.classList.add('show') : this.els.backToTop.classList.remove('show');
-        
-        window.addEventListener('scroll', () => { if (this.els.tabStats.classList.contains('active')) toggleBtn(window.scrollY); });
-        this.els.playlist.addEventListener('scroll', () => { if (this.els.tabPlayer.classList.contains('active')) toggleBtn(this.els.playlist.scrollTop); });
+        const update = () => this.updateBackToTop();
+        window.addEventListener('scroll', update);
+        this.els.playlist.addEventListener('scroll', update);
       }
 
       scrollToTop() {
@@ -2293,6 +2309,7 @@
         this.getSongsByLogId = getSongsByLogId;
         this.scope = 'public';
         this.openId = null;
+        this.displayOrder = null;
         const element = id => document.getElementById(id);
         this.browse = element('savedPlaylistsBrowse');
         this.detail = element('savedPlaylistsDetail');
@@ -2303,6 +2320,7 @@
         this.meta = element('savedPlaylistMeta');
         this.songs = element('savedPlaylistSongs');
         this.playAll = element('savedPlaylistPlayAll');
+        this.playShuffle = element('savedPlaylistPlayShuffle');
         this.createButton = element('savedPlaylistCreate');
         this.createButton.disabled = true;
         this.editButton = element('savedPlaylistEdit');
@@ -2890,6 +2908,7 @@
       openDetail(playlist) {
         this.openId = playlist.id;
         this.detailKeys = this.#songKeys(playlist.songs);
+        this.displayOrder = null;
         this.title.textContent = playlist.title;
         this.description.textContent = playlist.description;
         this.meta.textContent = [
@@ -2899,7 +2918,26 @@
         ].filter(Boolean).join(' · ');
         const firstPlayable = playlist.songs.findIndex(song => song.videoId);
         this.playAll.disabled = firstPlayable < 0;
-        this.playAll.onclick = () => this.onPlay(playlist, firstPlayable);
+        this.playAll.onclick = () => {
+          this.displayOrder = null;
+          this.renderDetailSongs(playlist);
+          this.onPlay(playlist, firstPlayable);
+        };
+        this.playShuffle.disabled = firstPlayable < 0;
+        this.playShuffle.onclick = () => {
+          const order = playlist.songs.map((_, position) => position);
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          if (order.length > 1 && order.every((position, i) => position === i)) {
+            [order[0], order[1]] = [order[1], order[0]];
+          }
+          this.displayOrder = order;
+          this.renderDetailSongs(playlist);
+          const firstShuffledPlayable = order.find(position => playlist.songs[position].videoId);
+          this.onPlay(playlist, firstShuffledPlayable, order);
+        };
         const canEdit = this.serverPlaylists.includes(playlist) && playlist.mine && !playlist.serverRecord;
         this.editButton.hidden = !canEdit;
         this.editButton.onclick = canEdit ? () => this.openEditor(playlist) : null;
@@ -2907,9 +2945,20 @@
         this.deleteButton.hidden = !canEdit;
         this.deleteButton.disabled = this.deleting === true;
         this.deleteButton.onclick = canEdit ? () => this.deletePlaylist(playlist) : null;
+        this.renderDetailSongs(playlist);
+        this.browse.hidden = true;
+        this.detail.hidden = false;
+        this.songs.scrollTop = 0;
+        this.title.focus();
+      }
+
+      renderDetailSongs(playlist) {
         this.songs.replaceChildren();
-        playlist.songs.forEach((song, index) => {
-          const row = this.createSongRow(song, `${index + 1}. ${song.title}`, () => this.onPlay(playlist, index));
+        const order = this.displayOrder ?? playlist.songs.map((_, position) => position);
+        order.forEach((position, displayIndex) => {
+          const song = playlist.songs[position];
+          const row = this.createSongRow(song, `${displayIndex + 1}. ${song.title}`, () => this.onPlay(playlist, position, this.displayOrder));
+          row.dataset.playlistPosition = String(position);
           row.disabled = !song.videoId;
           this.songs.append(row);
         });
@@ -2918,11 +2967,7 @@
         } else if (playlist.songs.length === 0) {
           this.showEmpty(this.songs, playlist.serverRecord ? '수록곡을 불러오지 못했습니다.' : '수록곡이 없습니다.');
         }
-        this.browse.hidden = true;
-        this.detail.hidden = false;
-        this.songs.scrollTop = 0;
         this.highlightPlaying(this.playingId, this.playingIndex);
-        this.title.focus();
       }
 
       async deletePlaylist(playlist) {
@@ -2972,8 +3017,9 @@
       }
 
       closeDetail() {
-        const previousRow = this.results.querySelector(`[data-playlist-id="${this.openId}"]`);
+        const previousRow = this.results.querySelector(`[data-playlist-id="${CSS.escape(this.openId)}"]`);
         this.openId = null;
+        this.displayOrder = null;
         this.detail.hidden = true;
         this.browse.hidden = false;
         (previousRow || this.search).focus();
@@ -2983,8 +3029,8 @@
         this.playingId = playlistId;
         this.playingIndex = index;
         const position = this.detailPosition(index);
-        this.songs.querySelectorAll('button').forEach((row, rowIndex) => {
-          if (this.openId === playlistId && rowIndex === position) row.setAttribute('aria-current', 'true');
+        this.songs.querySelectorAll('button').forEach(row => {
+          if (this.openId === playlistId && Number(row.dataset.playlistPosition) === position) row.setAttribute('aria-current', 'true');
           else row.removeAttribute('aria-current');
         });
       }
@@ -3073,7 +3119,11 @@
       clearSession(message) {
         clearTimeout(this.expiryTimer);
         this.credential = null;
-        google.accounts.id.disableAutoSelect();
+        try {
+          globalThis.google?.accounts?.id?.disableAutoSelect?.();
+        } catch {
+          // Google SDK 오류가 로컬 세션 정리를 막지 않도록 한다.
+        }
         this.view.setAccount(null);
         this.view.clearAccountContent();
         this.onSessionEnd();
@@ -3205,7 +3255,7 @@
         this.mainPlayer = new MainPlayerManager(() => this.playNextSong());
         this.statsPlayer = new StatsPlayerManager();
         this.savedPlaylists = new SavedPlaylistsView({
-          onPlay: (playlist, index) => this.playSavedPlaylist(playlist, index),
+          onPlay: (playlist, index, order = null) => this.playSavedPlaylist(playlist, index, order),
           getSongContextColors: song => this.ui.getSongContextColors(song),
           getExploreSongs: () => this.data.getSongsForScope(this.playlistBrowseScope ?? this.data.mainScopeKey),
           onPreview: song => this.playSavedPlaylist({ id: Symbol(), songs: [song] }, 0),
@@ -3381,15 +3431,17 @@
         this.updateDesktopSongFlow();
       }
 
-      playSavedPlaylist(playlist, index) {
+      playSavedPlaylist(playlist, index, order = null) {
         const song = playlist.songs[index];
         if (!song?.videoId) return;
-        const queue = playlist.songs.filter(entry => entry.videoId);
+        const positions = (order ?? playlist.songs.map((_, position) => position))
+          .filter(position => playlist.songs[position].videoId);
+        const queue = positions.map(position => playlist.songs[position]);
         this.playingSavedPlaylistId = playlist.id;
         this.playingPrivatePlaylist = Boolean(playlist.mine && !playlist.published);
-        this.savedPlaylistQueuePositions = playlist.songs.flatMap((entry, position) => entry.videoId ? [position] : []);
+        this.savedPlaylistQueuePositions = positions;
         this.mainPlayer.updatePlaylist(queue);
-        this.playSong(playlist.songs.slice(0, index).filter(entry => entry.videoId).length);
+        this.playSong(positions.indexOf(index));
       }
 
       clearPrivatePlayback() {
