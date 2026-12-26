@@ -365,6 +365,10 @@
     .search-wrapper { position: relative; width: 100%; display: flex; align-items: center; }
     .search-input { width: 100%; padding: 10px 36px 10px 14px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--panel-bg); color: var(--text); font-size: 0.9rem; outline: none; transition: border-color 0.2s, background-color 0.3s, color 0.3s; }
     .search-input:focus { border-color: var(--accent-primary); }
+    @media (max-width: 900px), (pointer: coarse) {
+      /* Prevent iOS focus zoom without restricting pinch zoom. */
+      input.search-input:not(#playlistEditorTitle) { font-size: max(16px, 0.9rem); }
+    }
     .search-clear-btn { position: absolute; right: 10px; background: transparent; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; padding: 4px; display: none; transition: color 0.2s; }
     .search-clear-btn:hover { color: var(--accent-primary); }
     .video-select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--panel-bg); color: var(--text); font-size: 0.85rem; font-weight: 500; outline: none; cursor: pointer; transition: border-color 0.2s, background-color 0.3s, color 0.3s; }
@@ -2064,7 +2068,7 @@
           this.npMetaCached = true;
         }
         
-        this.els.npMeta.style.display = 'flex';
+        this.els.npMeta.style.removeProperty('display');
         this.npMetaEls.logId.textContent = song.logId;
         this.npMetaEls.duration.textContent = `${song.startTimeRaw} ~ ${song.endTimeRaw}`;
         this.npMetaEls.songId.textContent = song.songId;
