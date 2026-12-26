@@ -421,27 +421,53 @@
     .stats-subnav .filter-btn { padding: 8px 14px; font-weight: 700; }
     .stats-subview { min-width: 0; }
     .stats-subview[hidden], .recap-panel [hidden] { display: none !important; }
-    .recap-panel { display: flex; flex-direction: column; gap: 12px; }
-    .recap-controls { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); }
-    .recap-controls label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 140px; min-width: 0; color: var(--text-muted); font-size: 0.85rem; }
+    .recap-panel { display: flex; flex-direction: column; gap: 16px; }
+    .recap-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+    .recap-controls label { display: flex; flex-direction: column; gap: 6px; flex: 0 1 180px; min-width: 0; color: var(--text-muted); font-size: 0.85rem; }
     .recap-select { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-bg); color: var(--text); font: inherit; font-size: max(16px, 0.9rem); }
-    .recap-period-summary, .recap-status, .recap-diagnostics { margin: 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); color: var(--text); overflow-wrap: anywhere; }
+    .recap-status, .recap-diagnostics { margin: 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); color: var(--text); overflow-wrap: anywhere; }
     .recap-period-summary {
-      padding: clamp(16px, 4vw, 32px);
-      border-inline-start: 5px solid var(--accent-primary);
-      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 16%, var(--panel-bg)), var(--panel-bg) 72%);
+      display: block; border: 0; box-shadow: none;
+      position: relative; isolation: isolate; overflow: hidden; overflow-wrap: anywhere;
+      padding: clamp(20px, 5vw, 52px);
+      border-radius: 24px; color: #fff;
+      background: linear-gradient(122deg, #1a1425 28%, color-mix(in srgb, var(--accent-primary) 25%, #251b37));
     }
-    .recap-period-summary h2 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.9rem); }
-    .recap-cover-dates { margin: 8px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .recap-period-summary::before {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: clamp(230px, 52%, 580px); aspect-ratio: 1; inset: -22% -5% auto auto; border-radius: 50%;
+      border: 1px solid #ffffff40; opacity: .53;
+      background:
+        radial-gradient(circle, #191422 0 2%, var(--accent-primary) 2.5% 19%, transparent 19.5%),
+        repeating-radial-gradient(circle, #ffffff15 0 1px, transparent 1px 6px),
+        conic-gradient(from 15deg, #191422, #ffffff35, #191422 45%, #ffffff26, #191422 90%);
+      mask-image: linear-gradient(110deg, transparent, #000 47%);
+    }
+    .recap-period-summary h2 { margin: 0; line-height: 1.14; }
+    .recap-cover-member { display: block; margin-bottom: 8px; color: #ece4f2; font-size: clamp(.95rem, 2vw, 1.2rem); }
+    .recap-cover-title { display: block; font-size: clamp(1.65rem, 5vw, 3.75rem); letter-spacing: -.05em; }
+    .recap-cover-dates { margin: 12px 0 0; color: #ece4f2; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .recap-period-summary > .recap-metrics:first-of-type { margin: clamp(24px, 4vw, 40px) 0 20px; }
+    .recap-period-summary > .recap-metrics:first-of-type .recap-metric { padding: 0; background: none; }
+    .recap-period-summary > .recap-metrics:first-of-type dd {
+      color: color-mix(in srgb, var(--accent-primary) 55%, #fff);
+      font-size: clamp(3rem, 9vw, 7rem); line-height: 1.05; letter-spacing: -.055em;
+    }
+    .recap-period-summary > .recap-metrics:last-of-type {
+      grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 580px;
+    }
+    .recap-period-summary > .recap-metrics:last-of-type .recap-metric {
+      background: #1a1425b8; border: 1px solid #ffffff35;
+    }
+    .recap-period-summary .recap-note { margin-top: 16px; color: #ece4f2; }
     .recap-diagnostics { color: var(--text-muted); font-size: 0.85rem; }
-    .recap-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .recap-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .recap-cards:empty { display: none; }
     .recap-card {
-      min-width: 0; padding: clamp(14px, 2.5vw, 24px); border: 1px solid var(--border);
-      border-radius: 12px; background: var(--panel-bg); color: var(--text); overflow-wrap: anywhere;
+      min-width: 0; padding: clamp(16px, 3.5vw, 36px); border: 1px solid var(--border);
+      border-radius: 20px; background: var(--panel-bg); color: var(--text); overflow-wrap: anywhere;
     }
-    .recap-card-wide { grid-column: 1 / -1; }
-    .recap-card-title { margin: 0 0 14px; font-size: 1.12rem; }
+    .recap-card-title { margin: 0 0 20px; font-size: clamp(1.2rem, 3vw, 1.85rem); letter-spacing: -.035em; }
     .recap-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
     .recap-metric { padding: 12px; border-radius: 8px; background: var(--card-bg); }
     .recap-metric dt, .recap-note { font-size: 0.875rem; }
@@ -460,6 +486,13 @@
       padding: 10px 0; border-bottom: 1px solid var(--border);
     }
     .recap-song:last-child { border-bottom: 0; }
+    .recap-favorites .recap-song-lead {
+      margin-bottom: 8px; padding: clamp(14px, 3vw, 24px);
+      border: 1px solid var(--border); border-radius: 14px;
+      background: linear-gradient(120deg, color-mix(in srgb, var(--accent-primary) 22%, var(--panel-bg)), var(--card-bg));
+    }
+    .recap-song-lead .recap-song-info strong { font-size: clamp(1.15rem, 3vw, 1.8rem); line-height: 1.2; }
+    .recap-song-lead > .recap-value { font-weight: 700; font-size: clamp(1.15rem, 3vw, 1.8rem); }
     .recap-song-info { display: grid; gap: 2px; min-width: 0; }
     .recap-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .recap-song-history { grid-column: 1 / -1; min-width: 0; }
@@ -472,16 +505,41 @@
     .recap-song-history .stats-player-header { gap: 8px; }
     .recap-song-history .stats-player-header strong { color: var(--text); }
     .recap-song-history .stats-player-close-btn { flex-shrink: 0; }
-    .recap-bars { display: grid; gap: 9px; }
+    .recap-bars { display: grid; gap: 12px; }
     .recap-bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; font-size: 0.875rem; }
-    .recap-bar-track { grid-column: 1 / -1; height: 6px; background: var(--card-bg); border-radius: 999px; }
+    .recap-bar-track { grid-column: 1 / -1; height: 8px; background: var(--card-bg); border-radius: 999px; }
     .recap-bar-fill {
-      display: block; height: 100%; border-radius: inherit;
-      background: color-mix(in srgb, var(--accent-primary) 72%, var(--text));
+      display: block; width: var(--recap-bar-size); height: 100%; border-radius: inherit;
+      background: color-mix(in srgb, var(--accent-primary) 66%, var(--text));
     }
-    .recap-breakdown + .recap-breakdown { margin-top: 16px; }
+    .recap-bar-peak { font-weight: 700; }
+    .recap-bar-peak .recap-bar-fill { background: color-mix(in srgb, var(--accent-primary) 40%, var(--text)); }
+    .recap-bar-inactive { color: var(--text-muted); }
+    .recap-bar-inactive .recap-bar-track {
+      background: repeating-linear-gradient(135deg, var(--card-bg) 0 4px, var(--border) 4px 6px);
+    }
+    .recap-breakdowns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px; }
     .recap-breakdown h4 { margin: 0 0 8px; font-size: 0.95rem; }
-    @media (max-width: 640px) { .recap-cards { grid-template-columns: minmax(0, 1fr); } }
+    @media (min-width: 800px) {
+      .recap-month-chart { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(4px, 1vw, 14px); }
+      .recap-month-chart .recap-bar-row {
+        grid-template: "count" auto "track" clamp(100px, 15vw, 168px) "month" 1fr / minmax(0, 1fr);
+        justify-items: center; align-items: end; gap: 8px; text-align: center;
+      }
+      .recap-month-chart .recap-value { grid-area: count; font-size: .78rem; }
+      .recap-month-chart .recap-bar-label { grid-area: month; align-self: start; font-size: .78rem; }
+      .recap-month-chart .recap-bar-track {
+        grid-area: track; display: flex; align-items: flex-end; width: 78%; height: 100%; border-radius: 7px;
+      }
+      .recap-month-chart .recap-bar-fill { width: 100%; height: var(--recap-bar-size); }
+    }
+    @media (max-width: 480px) {
+      .recap-controls label { flex: 1 1 112px; }
+      .recap-period-summary::before { inset: -12% -28% auto auto; opacity: .36; }
+      .recap-period-summary > .recap-metrics:last-of-type { gap: 6px; }
+      .recap-period-summary > .recap-metrics:last-of-type .recap-metric { padding: 8px; }
+      .recap-period-summary > .recap-metrics:last-of-type dd { font-size: 1.1rem; }
+    }
     .stats-header-box { background-color: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); transition: background-color 0.3s, border-color 0.3s; }
     .stats-header-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; width: 100%; }
     
@@ -1370,9 +1428,10 @@
 
       function songList(songs, playback, showCounts = false) {
         if (!songs.length) return element('p', 'recap-note', '등록 기록 없음');
-        const list = element('ul', 'recap-song-list');
+        const list = element('ul', showCounts ? 'recap-song-list recap-favorites' : 'recap-song-list');
+        const leadSong = showCounts && (!songs[1] || songs[0].playCount > songs[1].playCount) ? songs[0] : null;
         for (const song of songs) {
-          const row = element('li', 'recap-song');
+          const row = element('li', song === leadSong ? 'recap-song recap-song-lead' : 'recap-song');
           const info = element('div', 'recap-song-info');
           info.append(element('strong', '', song.title));
           if (song.artist) info.append(element('span', 'recap-note', song.artist));
@@ -1397,30 +1456,32 @@
         return list;
       }
 
-      function barRow(label, value, ratio) {
+      function barRow(label, value, ratio, peak = false) {
         const row = element('li', 'recap-bar-row');
-        row.append(element('span', '', label), element('span', 'recap-value', value));
+        if (peak) row.classList.add('recap-bar-peak');
+        if (ratio === null) row.classList.add('recap-bar-inactive');
+        row.append(element('span', 'recap-bar-label', label), element('span', 'recap-value', value));
+        const track = element('span', 'recap-bar-track');
+        track.setAttribute('aria-hidden', 'true');
         if (ratio !== null) {
-          const track = element('span', 'recap-bar-track');
           const fill = element('span', 'recap-bar-fill');
-          track.setAttribute('aria-hidden', 'true');
-          fill.style.width = `${ratio * 100}%`;
+          fill.style.setProperty('--recap-bar-size', `${ratio * 100}%`);
           track.append(fill);
-          row.append(track);
         }
+        row.append(track);
         return row;
       }
 
       function monthlyCard(result) {
-        const section = card('노래로 채워진 열두 달');
-        const list = element('ul', 'recap-bars');
+        const section = card('노래로 채워진 열두 달', 'recap-monthly');
+        const list = element('ul', 'recap-bars recap-month-chart');
         const peak = Math.max(1, ...result.months.map(month => month.playCount ?? 0));
         for (const month of result.months) {
           const label = result.period.mode === 'annual'
             ? `${month.start.slice(0, 4)}년 ${Number(month.start.slice(5, 7))}월`
             : `${shortDate(month.effectiveStart ?? month.start)} ~ ${shortDate(inclusiveEnd(month.effectiveEndExclusive ?? month.endExclusive))}`;
           list.append(month.applicable
-            ? barRow(label, `${number.format(month.playCount)}회`, month.playCount / peak)
+            ? barRow(label, `${number.format(month.playCount)}회`, month.playCount / peak, month.playCount === peak)
             : barRow(label, '— 비대상', null));
         }
         section.append(list);
@@ -1447,17 +1508,22 @@
         const { period } = result;
         const label = period.mode === 'annual' ? `${period.value}년` : `데뷔 ${period.value}주년`;
         const dates = `${period.effectiveStart} ~ ${inclusiveEnd(period.effectiveEndExclusive)}`;
+        const heading = element('h2', '');
+        heading.append(
+          element('span', 'recap-cover-member', STREAMER_MAP[period.memberKey].name),
+          element('span', 'recap-cover-title', `${label} 노래 리캡`)
+        );
         cover.replaceChildren(
-          element('h2', '', `${STREAMER_MAP[period.memberKey].name} · ${label} 노래 리캡`),
+          heading,
           element('p', 'recap-cover-dates', `${dates}${period.complete ? '' : ' (진행 중)'}`),
+          metrics([['가창 횟수', result.playCount, '회']]),
+          metrics([
+            ['고유 곡 수', result.uniqueSongCount, '곡'],
+            ['참여 영상 수', result.videoCount, '개'],
+            ['활동 일수', result.activeDayCount, '일']
+          ]),
           element('p', 'recap-note', 'DB에 등록된 타임스탬프 기반 가창 기록을 집계했습니다. 실제 방송 및 가창 활동 전체와 차이가 있을 수 있습니다.')
         );
-
-        const overview = card('함께한 노래');
-        overview.append(metrics([
-          ['가창 횟수', result.playCount, '회'], ['고유 곡 수', result.uniqueSongCount, '곡'],
-          ['참여 영상 수', result.videoCount, '개'], ['활동 일수', result.activeDayCount, '일']
-        ]));
 
         const discovery = card('새롭게 만난 노래');
         discovery.append(metrics([['신규', result.newSongCount, '곡'], ['기존', result.existingSongCount, '곡']]),
@@ -1470,15 +1536,17 @@
         }
 
         const palette = card('다양한 음악의 색깔');
-        palette.append(breakdown('언어별', result.languages, languageLabel),
+        const breakdowns = element('div', 'recap-breakdowns');
+        breakdowns.append(breakdown('언어별', result.languages, languageLabel),
           breakdown('곡 분류별', result.sourceTypes, category => category));
+        palette.append(breakdowns);
         if (result.playCount) palette.append(element('p', 'recap-note',
           `각 비중은 전체 가창 ${number.format(result.playCount)}회 기준이며, 반올림으로 합계가 100%와 다를 수 있습니다.`));
 
-        const favorites = card('자주 불렀던 노래', 'recap-card-wide');
+        const favorites = card('자주 불렀던 노래');
         favorites.append(songList(result.topSongs, playback, true));
 
-        content.replaceChildren(overview, discovery, monthlyCard(result), palette, favorites);
+        content.replaceChildren(monthlyCard(result), favorites, discovery, palette);
       }
 
       return { render };
