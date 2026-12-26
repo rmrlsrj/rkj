@@ -956,9 +956,10 @@
        <div class="stats-list" id="statsList"></div>
      </div>
    </div>
+  </div>
 
-   <footer> Unofficial </footer>
-   <button id="backToTop" class="back-to-top" title="맨 위로 가기">↑</button>
+  <footer> Unofficial </footer>
+  <button id="backToTop" class="back-to-top" title="맨 위로 가기">↑</button>
   <script>
     // =========================================================================
     // ⚙️ 0. 전역 설정
@@ -1187,7 +1188,7 @@
         this.#allSongs = this.#joinLogs(logRes, videoMap, songMap, links);
         links.flush('log');
 
-        this.#allSongs.sort((a, b) => a.date.localeCompare(b.date) || a.logId.localeCompare(b.logId, undefined, {numeric:true}) || a.start - b.start);
+        this.#allSongs.sort((a, b) => a.date.localeCompare(b.date) || (a.logId ?? '').localeCompare(b.logId ?? '', undefined, {numeric:true}) || a.start - b.start);
         this.#initializeMainSortStates();
 
         this.#updateCaches();
@@ -1457,7 +1458,7 @@
           return true;
         });
 
-        if (sort === 'DATE_DESC') list.sort((a, b) => b.date.localeCompare(a.date) || b.logId.localeCompare(a.logId, undefined, {numeric:true}) || b.start - a.start);
+        if (sort === 'DATE_DESC') list.sort((a, b) => b.date.localeCompare(a.date) || (b.logId ?? '').localeCompare(a.logId ?? '', undefined, {numeric:true}) || b.start - a.start);
         else if (sort === 'TITLE_ASC') list.sort((a, b) => this.#sortByTitle(a, b)); 
         else if (sort === 'SHUFFLE') {
           if (!this.#mainShuffleOrders.has(this.#mainScopeKey)) {
@@ -1917,6 +1918,7 @@
         this.els.tabStats.classList.toggle('active', isStats);
         this.els.panelPlayer.hidden = tabId !== 'player';
         this.els.panelPlaylists.hidden = tabId !== 'playlists';
+        this.updateBackToTop();
       }
 
       toggleClearBtn(inputEl, btnEl) {
@@ -2100,7 +2102,7 @@
         this.els.playlist.querySelectorAll('.playing-icon').forEach(icon => icon.remove());
         
         if (!songId) return;
-        const targetCard = this.els.playlist.querySelector(`.song-card[data-song-id="${songId}"]`);
+        const targetCard = this.els.playlist.querySelector(`.song-card[data-song-id="${CSS.escape(songId)}"]`);
         if (targetCard) {
           targetCard.classList.add('active');
           const titleTrack = targetCard.querySelector('.song-info-main-track');
@@ -2272,11 +2274,17 @@
         });
       }
 
+      updateBackToTop() {
+        const { tabStats, panelPlayer, playlist, backToTop } = this.els;
+        const pos = tabStats.classList.contains('active') ? window.scrollY
+          : panelPlayer.hidden ? 0 : playlist.scrollTop;
+        backToTop.classList.toggle('show', pos > CONFIG.SCROLL_SHOW_POS);
+      }
+
       initScrollObserver() {
-        const toggleBtn = (scrollPos) => scrollPos > CONFIG.SCROLL_SHOW_POS ? this.els.backToTop.classList.add('show') : this.els.backToTop.classList.remove('show');
-        
-        window.addEventListener('scroll', () => { if (this.els.tabStats.classList.contains('active')) toggleBtn(window.scrollY); });
-        this.els.playlist.addEventListener('scroll', () => { if (this.els.tabPlayer.classList.contains('active')) toggleBtn(this.els.playlist.scrollTop); });
+        const update = () => this.updateBackToTop();
+        window.addEventListener('scroll', update);
+        this.els.playlist.addEventListener('scroll', update);
       }
 
       scrollToTop() {
@@ -3017,7 +3025,7 @@
       }
 
       closeDetail() {
-        const previousRow = this.results.querySelector(`[data-playlist-id="${this.openId}"]`);
+        const previousRow = this.results.querySelector(`[data-playlist-id="${CSS.escape(this.openId)}"]`);
         this.openId = null;
         this.displayOrder = null;
         this.detail.hidden = true;
@@ -3119,7 +3127,11 @@
       clearSession(message) {
         clearTimeout(this.expiryTimer);
         this.credential = null;
-        google.accounts.id.disableAutoSelect();
+        try {
+          globalThis.google?.accounts?.id?.disableAutoSelect?.();
+        } catch {
+          // Google SDK 오류가 로컬 세션 정리를 막지 않도록 한다.
+        }
         this.view.setAccount(null);
         this.view.clearAccountContent();
         this.onSessionEnd();
