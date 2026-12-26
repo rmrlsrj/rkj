@@ -417,8 +417,13 @@
     .skeleton-box { background: linear-gradient(90deg, var(--card-bg) 25%, var(--border) 50%, var(--card-bg) 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite linear; border-radius: 4px; }
     @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     .stats-container { max-width: 1200px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .stats-subnav { display: flex; align-self: flex-start; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-bg); }
+    .stats-subnav-row { display: flex; align-items: center; gap: 22px; }
+    .stats-subnav { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-bg); }
     .stats-subnav .filter-btn { padding: 8px 14px; font-weight: 700; }
+    .stats-source-note { display: none; margin: 0; color: var(--text-muted); font-size: 0.8rem; white-space: nowrap; }
+    @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+      .stats-source-note { display: block; }
+    }
     .stats-subview { min-width: 0; }
     .stats-subview[hidden], .recap-panel [hidden] { display: none !important; }
     .recap-panel { display: flex; flex-direction: column; gap: 16px; }
@@ -436,22 +441,32 @@
     .recap-period-summary::before {
       content: ""; position: absolute; z-index: -1; pointer-events: none;
       width: clamp(230px, 52%, 580px); aspect-ratio: 1; inset: -22% -5% auto auto; border-radius: 50%;
-      border: 1px solid #ffffff40; opacity: .53;
+      border: 1px solid #ffffff40; opacity: .4;
       background:
         radial-gradient(circle, #191422 0 2%, var(--accent-primary) 2.5% 19%, transparent 19.5%),
         repeating-radial-gradient(circle, #ffffff15 0 1px, transparent 1px 6px),
         conic-gradient(from 15deg, #191422, #ffffff35, #191422 45%, #ffffff26, #191422 90%);
       mask-image: linear-gradient(110deg, transparent, #000 47%);
     }
-    .recap-period-summary h2 { margin: 0; line-height: 1.14; }
-    .recap-cover-member { display: block; margin-bottom: 8px; color: #ece4f2; font-size: clamp(.95rem, 2vw, 1.2rem); }
-    .recap-cover-title { display: block; font-size: clamp(1.65rem, 5vw, 3.75rem); letter-spacing: -.05em; }
-    .recap-cover-dates { margin: 12px 0 0; color: #ece4f2; font-size: .9rem; font-variant-numeric: tabular-nums; }
-    .recap-period-summary > .recap-metrics:first-of-type { margin: clamp(24px, 4vw, 40px) 0 20px; }
-    .recap-period-summary > .recap-metrics:first-of-type .recap-metric { padding: 0; background: none; }
+    .recap-period-summary h2 { position: relative; margin: 0; line-height: 1.14; }
+    .recap-cover-name-ja {
+      position: absolute; inset-block-start: 50%; inset-inline-start: clamp(14px, 6vw, 90px);
+      transform: translateY(-60%); pointer-events: none; user-select: none;
+      font-size: clamp(2rem, 10vw, 7.25rem); line-height: 1; white-space: nowrap;
+      color: color-mix(in srgb, var(--accent-primary) 42%, #fff); opacity: .25;
+      mask-image: linear-gradient(110deg, #000, #000a 60%, #0003);
+    }
+    .recap-cover-member, .recap-cover-title { position: relative; display: block; }
+    .recap-cover-member { font-size: clamp(1.9rem, 6vw, 4.3rem); letter-spacing: -.045em; }
+    .recap-cover-title { margin-top: 8px; color: #ece4f2; font-size: clamp(1rem, 2.25vw, 1.65rem); letter-spacing: -.025em; }
+    .recap-cover-dates { position: relative; margin: 8px 0 0; color: #ece4f2; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .recap-period-summary > .recap-metrics:first-of-type { grid-template-columns: 1fr; margin: clamp(18px, 3.5vw, 30px) 0 14px; }
+    .recap-period-summary > .recap-metrics:first-of-type .recap-metric {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 0; background: none;
+    }
     .recap-period-summary > .recap-metrics:first-of-type dd {
       color: color-mix(in srgb, var(--accent-primary) 55%, #fff);
-      font-size: clamp(3rem, 9vw, 7rem); line-height: 1.05; letter-spacing: -.055em;
+      margin: 0; font-size: clamp(1.45rem, 3.2vw, 2.45rem); line-height: 1.1; letter-spacing: -.035em;
     }
     .recap-period-summary > .recap-metrics:last-of-type {
       grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 580px;
@@ -480,6 +495,16 @@
       background: var(--card-bg); font-weight: 700; cursor: pointer;
     }
     .recap-disclosure summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .recap-peak-date { margin: 0 0 8px; font-size: clamp(1rem, 2vw, 1.4rem); font-weight: 700; }
+    .recap-broadcasts { display: grid; gap: 6px; list-style: none; padding: 0; }
+    .recap-broadcast, .recap-artist-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .recap-replay { color: var(--text); white-space: nowrap; }
+    .recap-setlist { margin-top: 10px; }
+    .recap-setlist h4:not(:first-child) { margin-top: 12px; }
+    .recap-artists { padding-inline-start: 1.5rem; }
+    .recap-artist { padding: 10px 0 10px 4px; }
+    .recap-artist + .recap-artist { border-top: 1px solid var(--border); }
+    .recap-artist .recap-note { margin-top: 4px; }
     .recap-song-list, .recap-bars { list-style: none; margin: 0; padding: 0; }
     .recap-song {
       display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px;
@@ -511,9 +536,9 @@
     .recap-event .stats-player-box { flex: 0 0 100%; min-width: 0; }
     .recap-event .date-link { color: var(--text); font-variant-numeric: tabular-nums; text-underline-offset: 3px; }
     .recap-event .date-link.active-date { font-weight: 700; box-shadow: 0 2px var(--accent-primary); }
-    .recap-song-history .stats-player-header { gap: 8px; }
-    .recap-song-history .stats-player-header strong { color: var(--text); }
-    .recap-song-history .stats-player-close-btn { flex-shrink: 0; }
+    .recap-event .stats-player-header { gap: 8px; }
+    .recap-event .stats-player-header strong { color: var(--text); }
+    .recap-event .stats-player-close-btn { flex-shrink: 0; }
     .recap-bars { display: grid; gap: 12px; }
     .recap-bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; font-size: 0.875rem; }
     .recap-bar-track { grid-column: 1 / -1; height: 8px; background: var(--card-bg); border-radius: 999px; }
@@ -544,7 +569,7 @@
     }
     @media (max-width: 480px) {
       .recap-controls label { flex: 1 1 112px; }
-      .recap-period-summary::before { inset: -12% -28% auto auto; opacity: .36; }
+      .recap-period-summary::before { inset: -12% -28% auto auto; opacity: .28; }
       .recap-period-summary > .recap-metrics:last-of-type { gap: 6px; }
       .recap-period-summary > .recap-metrics:last-of-type .recap-metric { padding: 8px; }
       .recap-period-summary > .recap-metrics:last-of-type dd { font-size: 1.1rem; }
@@ -1053,9 +1078,12 @@
 
   <div id="tab-stats" class="tab-content">
     <div class="stats-container">
-      <div class="stats-subnav" role="group" aria-label="통계 종류">
-        <button type="button" class="filter-btn active" data-stats-view="songs" aria-controls="statsSongsPanel" aria-pressed="true">곡별 통계</button>
-        <button type="button" class="filter-btn" data-stats-view="recap" aria-controls="statsRecapPanel" aria-pressed="false">노래 리캡</button>
+      <div class="stats-subnav-row">
+        <div class="stats-subnav" role="group" aria-label="통계 종류">
+          <button type="button" class="filter-btn active" data-stats-view="songs" aria-controls="statsSongsPanel" aria-pressed="true">곡별 통계</button>
+          <button type="button" class="filter-btn" data-stats-view="recap" aria-controls="statsRecapPanel" aria-pressed="false">노래 리캡</button>
+        </div>
+        <p class="stats-source-note">유튜브 다시보기 댓글의 타임스탬프를 기준으로 집계하며, 일부 방송이나 활동 기록은 누락될 수 있습니다.</p>
       </div>
       <div id="statsSongsPanel" class="stats-subview">
       <div class="stats-header-box">
@@ -1199,6 +1227,14 @@
     };
 
     // Recap-only metadata. STREAMER_MAP remains the active member list.
+    const RECAP_JAPANESE_NAMES = Object.freeze({
+      kira: '星六 キラ',
+      nao: '朝宮 尙',
+      tenten: '十十十 二十',
+      suya: '⼦猫⾳ すや',
+      choke: '歯花歯華 ちょけ'
+    });
+
     const RECAP_DEBUT_DATES = Object.freeze({
       kira: '2025-09-05',
       tenten: '2025-09-05',
@@ -1320,11 +1356,52 @@
       const breakdown = (counts, total) => Array.from(counts, ([category, count]) => ({ category, count, share: count / total }))
         .sort((a, b) => b.count - a.count || (a.category ?? '').localeCompare(b.category ?? '', 'ko'));
 
+      function busiestDay(playsByDate, songs) {
+        const [peak] = [...playsByDate].sort(([dateA, countA], [dateB, countB]) =>
+          countB - countA || dateA.localeCompare(dateB));
+        if (!peak) return null;
+        const [date, playCount] = peak;
+        const broadcasts = new Map();
+        for (const song of songs) {
+          for (const event of song.playEvents) {
+            if (event.streamDate !== date) continue;
+            const { rawVideoId, videoId, videoTitle } = event;
+            if (!broadcasts.has(rawVideoId)) {
+              broadcasts.set(rawVideoId, { rawVideoId, videoId, videoTitle, entries: [] });
+            }
+            broadcasts.get(rawVideoId).entries.push({ title: song.title, event });
+          }
+        }
+        const ordered = [...broadcasts.values()].sort((a, b) =>
+          String(a.rawVideoId).localeCompare(String(b.rawVideoId), undefined, { numeric: true }));
+        for (const { entries } of ordered) {
+          entries.sort((a, b) => a.event.start - b.event.start ||
+            a.event.id.localeCompare(b.event.id, undefined, { numeric: true }));
+        }
+        return { date, playCount, broadcasts: ordered };
+      }
+
+      function rankArtists(rankedSongs) {
+        const artists = new Map();
+        for (const { recapArtist: name, title, playCount } of rankedSongs) {
+          if (!name) continue;
+          if (!artists.has(name)) {
+            artists.set(name, { name, uniqueSongCount: 0, playCount: 0, topSong: { title, playCount } });
+          }
+          const artist = artists.get(name);
+          artist.uniqueSongCount++;
+          artist.playCount += playCount;
+        }
+        return [...artists.values()]
+          .sort((a, b) => b.playCount - a.playCount || a.name.localeCompare(b.name, 'ko'))
+          .slice(0, 3);
+      }
+
       function aggregate(records, period) {
         if (!period?.applicable || !RecapPeriod.debutDate(period.memberKey)) return null;
         const dbId = STREAMER_MAP[period.memberKey].dbId;
         const firstDates = new Map(), periodSongs = new Map();
-        const videos = new Set(), dates = new Set();
+        const videos = new Set(), playsByDate = new Map();
         const languages = new Map(), sourceTypes = new Map();
         const issues = {};
         const months = period.months.map(month => ({ ...month, playCount: month.applicable ? 0 : null }));
@@ -1355,7 +1432,7 @@
 
           playCount++;
           videos.add(record.rawVideoId);
-          dates.add(date);
+          addCount(playsByDate, date);
           const lang = languageCategory(record.recapLang);
           const sourceType = normalizeCategory(record.sourceType);
           addCount(languages, lang);
@@ -1365,7 +1442,7 @@
 
           if (!periodSongs.has(record.songId)) {
             periodSongs.set(record.songId, {
-              songId: record.songId, title: record.title, artist: record.artist, lang, sourceType,
+              songId: record.songId, title: record.title, artist: record.artist, recapArtist: record.recapArtist, lang, sourceType,
               playCount: 0, playEvents: []
             });
           }
@@ -1388,9 +1465,10 @@
         const topSongs = ranked.length <= 10 ? ranked : ranked.filter(song => song.playCount >= ranked[9].playCount);
         return {
           period: { ...period, months: period.months.map(month => ({ ...month })) },
-          playCount, uniqueSongCount: songs.length, videoCount: videos.size, activeDayCount: dates.size,
+          playCount, uniqueSongCount: songs.length, videoCount: videos.size, activeDayCount: playsByDate.size,
           newSongCount: newSongs.length, existingSongCount: songs.length - newSongs.length,
           newSongs, topSongs, months, languages: breakdown(languages, playCount), sourceTypes: breakdown(sourceTypes, playCount),
+          busiestDay: busiestDay(playsByDate, songs), topArtists: rankArtists(ranked),
           diagnostics: { excludedRows, issues }
         };
       }
@@ -1465,6 +1543,69 @@
         return list;
       }
 
+      function disclosure(label, body, playback) {
+        const details = element('details', 'recap-disclosure');
+        details.append(element('summary', '', label), body);
+        details.addEventListener('toggle', () => { if (!details.open) playback.onCollapse(details); });
+        return details;
+      }
+
+      function busiestDayCard(day, playback) {
+        const section = card('가장 많이 부른 날');
+        if (!day) {
+          section.append(element('p', 'recap-note', '등록 기록 없음'));
+          return section;
+        }
+        const [year, month, date] = day.date.split('-');
+        const summary = element('p', 'recap-peak-date', `${year}년 ${Number(month)}월 ${Number(date)}일 · ${number.format(day.playCount)}회 가창`);
+        const broadcasts = element('ul', 'recap-broadcasts');
+        const setlist = element('div', 'recap-setlist');
+        for (const { videoId, videoTitle, entries } of day.broadcasts) {
+          const title = videoTitle || '방송 제목 없음';
+          const broadcast = element('li', 'recap-broadcast');
+          broadcast.append(element('span', '', title));
+          if (videoId) {
+            const replay = element('a', 'date-link recap-replay', '▶ 다시보기');
+            replay.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+            replay.target = '_blank';
+            replay.rel = 'noopener';
+            replay.setAttribute('aria-label', `${title} 다시보기 (새 탭)`);
+            broadcast.append(replay);
+          }
+          broadcasts.append(broadcast);
+
+          if (day.broadcasts.length > 1) setlist.append(element('h4', '', title));
+          const events = element('ul', 'recap-event-list');
+          for (const { title: songTitle, event } of entries) {
+            const item = element('li', 'recap-event');
+            item.append(playback.createLink(event, item, `${event.startRaw} · ${songTitle}`));
+            events.append(item);
+          }
+          setlist.append(events);
+        }
+        section.append(summary, broadcasts, disclosure('그날의 세트리스트 펼쳐보기', setlist, playback));
+        return section;
+      }
+
+      function topArtistsCard(artists) {
+        const section = card('가장 많이 부른 가수');
+        if (!artists.length) {
+          section.append(element('p', 'recap-note', '등록된 가수 기록 없음'));
+          return section;
+        }
+        const list = element('ol', 'recap-artists');
+        for (const { name, uniqueSongCount, playCount, topSong } of artists) {
+          const row = element('li', 'recap-artist');
+          const title = element('div', 'recap-artist-summary');
+          title.append(element('strong', '', name),
+            element('span', 'recap-value', `${number.format(uniqueSongCount)}곡 · ${number.format(playCount)}회`));
+          row.append(title, element('p', 'recap-note', `가장 많이 부른 곡 · ${topSong.title} ${number.format(topSong.playCount)}회`));
+          list.append(row);
+        }
+        section.append(list);
+        return section;
+      }
+
       function barRow(label, value, ratio, peak = false) {
         const row = element('li', 'recap-bar-row');
         if (peak) row.classList.add('recap-bar-peak');
@@ -1518,7 +1659,11 @@
         const label = period.mode === 'annual' ? `${period.value}년` : `데뷔 ${period.value}주년`;
         const dates = `${period.effectiveStart} ~ ${inclusiveEnd(period.effectiveEndExclusive)}`;
         const heading = element('h2', '');
+        const backdrop = element('span', 'recap-cover-name-ja', RECAP_JAPANESE_NAMES[period.memberKey]);
+        backdrop.lang = 'ja';
+        backdrop.setAttribute('aria-hidden', 'true');
         heading.append(
+          backdrop,
           element('span', 'recap-cover-member', STREAMER_MAP[period.memberKey].name),
           element('span', 'recap-cover-title', `${label} 노래 리캡`)
         );
@@ -1538,10 +1683,8 @@
         discovery.append(metrics([['신규', result.newSongCount, '곡'], ['기존', result.existingSongCount, '곡']]),
           element('p', 'recap-note', '신규곡은 DB 기록상 이 기간에 처음 부른 곡입니다.'));
         if (result.newSongs.length) {
-          const details = element('details', 'recap-disclosure');
-          details.append(element('summary', '', `신규곡 목록 (${number.format(result.newSongCount)}곡)`), songList(result.newSongs, playback));
-          details.addEventListener('toggle', () => { if (!details.open) playback.onCollapse(details); });
-          discovery.append(details);
+          discovery.append(disclosure(`신규곡 목록 (${number.format(result.newSongCount)}곡)`,
+            songList(result.newSongs, playback), playback));
         }
 
         const palette = card('다양한 음악의 색깔');
@@ -1555,7 +1698,8 @@
         const favorites = card('자주 불렀던 노래');
         favorites.append(songList(result.topSongs, playback, true));
 
-        content.replaceChildren(monthlyCard(result), favorites, discovery, palette);
+        content.replaceChildren(busiestDayCard(result.busiestDay, playback), monthlyCard(result),
+          favorites, topArtistsCard(result.topArtists), discovery, palette);
       }
 
       return { render };
@@ -1778,6 +1922,7 @@
           title, artist, work: song.source_work || '', sourceType: song.source_type || '', lang,
           date, start, end, startTimeRaw: log.start_time || '0:00', endTimeRaw, duration: Math.max(0, end - start),
           recapDate: video.stream_date, recapLang: song.lang,
+          recapArtist: String(song.artist_primary ?? '').trim() || String(song.artist_original ?? '').trim(),
           recapHasStart: String(log.start_time ?? '').trim() !== '',
           rawVideoId: log.video_id, videoTitle, videoId: video.youtube_video_id, streamers: actualStreamers, searchText
         };
