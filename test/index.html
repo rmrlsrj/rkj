@@ -947,6 +947,547 @@
       .now-playing-card { padding: 10px 18px; }
       .desktop-song-flow { padding: 7px 16px; }
     }
+    .design-switch {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .design-switch span { margin-right: 8px; }
+    .design-switch button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+    .design-switch button[aria-pressed="true"] {
+      background: var(--accent-hover);
+      color: white;
+      font-weight: 700;
+    }
+
+/* D-02. Smaller screens and dark mode keep the live controls. */
+#broadcastToggle, #broadcastPanel, #songListHeading { display: none; }
+html[data-new-design] footer { text-align: left; padding-inline: 3%; }
+@media (min-width: 901px) {
+  html[data-new-design][data-theme="light"] {
+    --tone: color-mix(in srgb, var(--accent-primary) 62%, #211c36);
+    --wash: color-mix(in srgb, var(--accent-primary) 14%, white);
+    --gutter: max(3vw, (100vw - 1560px) / 2);
+    --bg-color: #f6f7fa;
+    --text: #22232b;
+    --text-muted: #6c6e7b;
+    --border: #e7e7ed;
+
+    & body > header {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      grid-template-rows: 68px auto;
+      gap: 0 18px;
+      padding: 0 var(--gutter);
+      background: linear-gradient(white 67px, var(--border) 67px 68px, transparent 68px);
+      border: 0;
+      box-shadow: none;
+    }
+    & body > header h1 {
+      grid-area: 1 / 1;
+      font: 700 16px Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      color: var(--text);
+      background: none;
+      -webkit-text-fill-color: currentColor;
+    }
+    & .header-controls { display: contents; }
+    & .streamer-nav, & .tab-nav { background: none; border: none; }
+    & .theme-toggle-btn { grid-area: 1 / 4; }
+    & .tab-nav { grid-area: 1 / 3; display: flex; gap: 20px; }
+    & .tab-btn {
+      padding: 10px 3px;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      background: none;
+    }
+    & .tab-btn:is(.active,:hover) { background: none; border-color: currentColor; color: var(--tone); }
+    & .streamer-nav {
+      grid-area: 2 / 1 / 3 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 14px 0;
+    }
+    & .streamer-btn, & #broadcastToggle {
+      border-radius: 24px;
+      padding: 9px 11px;
+      color: #525363;
+      font: 600 13px 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+    }
+    & .streamer-btn::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: var(--dot);
+    }
+    & [data-streamer-target="ALL"] { --dot: #df7751; }
+    & [data-streamer-target="kira"] { --dot: #9382cb; }
+    & [data-streamer-target="tenten"] { --dot: #ee9896; }
+    & [data-streamer-target="nao"] { --dot: #eab874; }
+    & [data-streamer-target="suya"] { --dot: #b1a093; }
+    & [data-streamer-target="choke"] { --dot: #82c5ec; }
+    & .streamer-btn:is(.active,:hover), & #panel-player .filter-btn:is(.active,:hover),
+    & #broadcastPanel button:is([aria-pressed="true"],:hover) {
+      background: var(--wash);
+      color: var(--tone);
+    }
+    & body:has(#tab-player.active #panel-player:not([hidden])) {
+      & #broadcastToggle {
+        display: block;
+        grid-area: 2 / 1;
+        background: white;
+        color: var(--tone);
+        border: 1px solid var(--border);
+      }
+      & .streamer-nav { grid-column-start: 2; }
+    }
+    & #tab-player .main-container {
+      flex: none;
+      position: relative;
+      max-width: none;
+      width: calc(100% - 2 * var(--gutter));
+      padding: 0 0 14px;
+      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+    & .main-container:has(#panel-player:not([hidden])):has(#broadcastPanel:not([hidden])) {
+      grid-template-columns: 20% minmax(0, 43fr) minmax(0, 37fr);
+    }
+    & #tab-player :is(.player-section,.playlist-section) { grid-column: auto; }
+    & #broadcastPanel, & .player-section-card, & #tab-player .playlist-section {
+      padding: 18px;
+      border-radius: 18px;
+      background: white;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 22px #22243c04;
+      min-width: 0;
+    }
+    & .main-container:has(#panel-player:not([hidden])) #broadcastPanel:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    & #broadcastPanel h2, & #songListHeading {
+      display: block;
+      font-size: 19px;
+      letter-spacing: -.04em;
+      margin: 0 0 14px;
+    }
+    & .broadcast-list { overflow: auto; scrollbar-width: thin; }
+    & #songListHeading small { margin-left: 10px; font-size: 13px; color: var(--tone); }
+    & #songListHeading span {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    & #broadcastPanel button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 10px;
+      background: none;
+      color: var(--text);
+      font: 500 14px 'Noto Sans KR', sans-serif;
+      border: none;
+      border-radius: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    & #broadcastPanel small { display: block; color: var(--text-muted); margin-top: 3px; }
+    & #broadcastPanel button[aria-pressed="true"] { font-weight: 700; }
+    & .player-section-card {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    & .player-container { grid-area: 1 / 1 / 2 / -1; border-radius: 12px; }
+    & .now-playing-card { grid-area: 2 / 1 / 3 / -1; border: 0; padding: 4px; }
+    & .now-playing-card::before { display: none; }
+    & .now-playing-date { color: var(--tone); font-weight: 700; }
+    & .now-playing-title { font-size: clamp(20px, 1.8vw, 27px); letter-spacing: -.04em; }
+    & #prevSongFlow, & #nextSongFlow {
+      grid-row: 3;
+      min-width: 0;
+      border: 0;
+      background: var(--wash);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    & #nextSongFlow { text-align: right; }
+    & .desktop-song-flow:not(.is-empty) { opacity: 1; }
+    & .desktop-song-flow-label { color: var(--tone); }
+    & #videoSelect { display: none; }
+    & #searchInput {
+      background: #f5f5f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' fill='none' stroke='%23757985' stroke-width='1.8'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13L18 18'/%3E%3C/svg%3E") no-repeat 12px center;
+      border-radius: 11px;
+      padding: 12px 36px 12px 39px;
+    }
+    & #searchInput:not(:focus) { border-color: transparent; }
+    & #panel-player .filter-group { padding: 0; border: 0; gap: 1px; }
+    & #panel-player .filter-btn { border: none; border-radius: 24px; padding: 6px 7px; }
+    & #panel-player .filter-groups { justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    & #playlist { gap: 0; }
+    & #playlist .song-card {
+      flex-shrink: 0;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 12px 9px;
+    }
+    & #playlist .song-card:is(.active,:hover) { border-radius: 10px; background: var(--song-light, var(--wash)); transform: none; }
+    & #playlist .song-card::after { content: attr(data-start); font-size: 12px; margin-left: 8px; }
+    & footer { background: transparent; border: none; padding: 10px var(--gutter); }
+
+    @media (orientation: portrait), (max-width: 1050px) {
+      & body:has(#tab-player.active) { height: auto; min-height: 100vh; overflow: auto; }
+      & #tab-player.active { overflow: visible; }
+      & #tab-player .main-container {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+      & #broadcastPanel {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: min(370px, 95%);
+        max-height: 62vh;
+        z-index: 5;
+        box-shadow: 0 12px 36px #26205238;
+      }
+      & #tab-player .player-section { height: auto; flex: none; }
+      & .player-section-card { grid-template-columns: minmax(0, 1fr) minmax(0, 34%); }
+      & .now-playing-card { grid-area: 2 / 1 / 4 / 2; align-self: center; }
+      & #prevSongFlow { grid-area: 2 / 2; }
+      & #nextSongFlow { grid-area: 3 / 2; }
+      & #tab-player .playlist-section { height: max(600px, 55vh); flex: none; }
+      & .streamer-btn { padding: 8px 7px; }
+    }
+  }
+}
+
+/* D-03. The account iframe stays mounted in the original menu. */
+#libraryToggle, #libraryPrompt, .library-pinned { display: none; }
+html[data-new-design] #panel-playlists:not(:has([data-playlist-scope="mine"].active)) #savedPlaylistCreate,
+html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
+@media (min-width: 901px) {
+  html[data-new-design][data-theme="light"] {
+    & body:has(#panel-playlists.library-layout) {
+      & #libraryToggle {
+        display: block;
+        grid-area: 2 / 1;
+        background: white;
+        border-radius: 24px;
+        padding: 9px 11px;
+        color: var(--tone);
+        border: 1px solid var(--border);
+        font: 600 13px 'Noto Sans KR', sans-serif;
+        cursor: pointer;
+      }
+      & .streamer-nav { grid-column-start: 2; }
+    }
+    & #tab-player .main-container:has(.library-layout.library-open) {
+      grid-template-columns: max(245px, 20%) minmax(0, 43fr) minmax(0, 37fr);
+    }
+    & #panel-playlists.library-layout {
+      display: contents;
+      & #playlistLibrary { display: none; }
+      &.library-open #playlistLibrary {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        grid-area: 1 / 1;
+        min-height: 0;
+        gap: 10px;
+        overflow: auto;
+      }
+      & #playlistLibrary, & #savedPlaylistsDetail, & #libraryPrompt {
+        border: 1px solid var(--border);
+        background: white;
+        padding: 16px;
+        min-width: 0;
+        border-radius: 18px;
+      }
+      & #playlistLibrary > [data-playlist-menu="browse"] {
+        display: flex;
+        flex: none;
+        gap: 10px;
+      }
+      & #playlistLibrary > [data-playlist-menu="detail"] { display: none; }
+      & #playlistLibrary .saved-playlists-account { margin: 0; }
+      & #savedPlaylistsBrowse { display: flex !important; min-height: 180px; }
+      & #savedPlaylistsResults { gap: 5px; padding: 2px; }
+      & #savedPlaylistsDetail[hidden] ~ #libraryPrompt {
+        display: grid;
+        place-items: center;
+        color: var(--tone);
+        cursor: pointer;
+        font: 600 15px 'Noto Sans KR', sans-serif;
+        min-height: 140px;
+      }
+      & [role="group"] {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        padding: 4px;
+        background: var(--bg-color);
+        border-radius: 24px;
+      }
+      & [data-playlist-scope] { border: 0; padding: 8px 4px; background: none; }
+      & [data-playlist-scope].active {
+        background: white;
+        box-shadow: 0 1px 5px #27233a18;
+        color: var(--tone);
+      }
+      & #savedPlaylistCreate { width: 100%; padding: 9px; }
+      & .library-selected, & .library-pinned:not([hidden]) {
+        display: grid;
+        background: var(--wash);
+        color: var(--tone);
+        border-radius: 12px;
+        overflow-wrap: anywhere;
+      }
+      & .library-pinned:not([hidden]) { padding: 10px; gap: 6px; font-size: 14px; }
+      & .library-selected:has(+ .library-actions) { border-radius: 12px 12px 0 0; }
+      & .library-selected + .library-actions {
+        margin-top: -5px;
+        padding: 0 10px 10px;
+        background: var(--wash);
+        border-radius: 0 0 12px 12px;
+      }
+      & .library-actions .filter-btn { background: white; }
+      & #savedPlaylistDelete { color: #a7334d; }
+    }
+    & #panel-playlists {
+      & .filter-btn { border-radius: 20px; padding: 7px 12px; }
+      & .saved-playlists-row {
+        border: 0;
+        background: transparent;
+        padding: 12px 10px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      & button.saved-playlists-row:is(:hover,[aria-current="true"]) { background: var(--wash); color: var(--tone); }
+      & #savedPlaylistSongs { gap: 2px; }
+      & #savedPlaylistSongs .saved-playlists-row { border-bottom: 1px solid var(--border); }
+      & #savedPlaylistTitle { font-size: 21px; }
+      & .search-input, & .video-select { background: #f6f7fa; border-radius: 10px; }
+      & .playlist-editor-pane { padding: 10px 4px; }
+      & #playlistEditor .saved-playlists-row { padding: 7px; }
+      & #playlistEditor .filter-btn { flex-shrink: 0; }
+      & #playlistEditor .playlist-editor-drag { padding: 6px; }
+      & #playlistEditorSongCount { color: var(--tone); font-weight: 700; }
+      & #playlistEditorDivider::after { background: var(--tone); }
+    }
+    @media (orientation: portrait), (max-width: 1050px) {
+      & #panel-playlists.library-layout.library-open #playlistLibrary {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: min(370px,95%);
+        height: min(650px,62vh);
+        z-index: 5;
+        box-shadow: 0 12px 36px #26205238;
+      }
+      & #panel-playlists.library-layout #savedPlaylistsDetail { flex: none; height: max(520px,50vh); }
+    }
+  }
+}
+
+/* D-04. Recap keeps its own cards and inline player. */
+.history-toggle, .history-time { display: none; }
+@media (min-width: 901px) {
+  html[data-new-design][data-theme="light"] {
+    & .stats-container:has(#statsSongsPanel:not([hidden])) {
+      padding: 0 var(--gutter) 20px;
+      max-width: none;
+      gap: 14px;
+    }
+    & .stats-subnav { border-radius: 24px; background: #eceef4; border: 0; }
+    & .stats-subnav .filter-btn { border-radius: 20px; }
+    & .stats-subnav .filter-btn:is(.active,:hover) {
+      background: white;
+      color: var(--tone);
+      box-shadow: 0 1px 5px #27233a18;
+    }
+    & #statsSongsPanel {
+      --player-width: min(43vw, 715px);
+      overflow-anchor: none;
+      & .stats-header-box {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        border-radius: 18px;
+        gap: 14px;
+        padding: 20px;
+        box-shadow: none;
+      }
+      & .stats-header-box > * { min-width: 0; }
+      & .search-input, & .video-select {
+        background: var(--bg-color);
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-family: inherit;
+      }
+      & .search-input { padding-right: 36px; }
+      & .stats-header-controls, & .stats-summary, & .stats-list { grid-column: 1 / -1; }
+      & .stats-header-controls {
+        justify-content: flex-start;
+        gap: 8px 20px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 10px 14px;
+      }
+      & .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 0;
+        border: none;
+        gap: 3px;
+      }
+      & .filter-group::before { color: var(--text-muted); font-size: 13px; font-weight: 700; margin-right: 8px; }
+      & .filter-group:first-child::before { content: '분류'; }
+      & .filter-group:last-child::before { content: '정렬'; }
+      & .filter-btn {
+        padding: 7px 7px;
+        font: 500 13px 'Noto Sans KR', sans-serif;
+        letter-spacing: -.035em;
+        border-radius: 24px;
+        white-space: nowrap;
+      }
+      & .filter-btn:is(.active,:hover) { background: var(--wash); color: var(--tone); font-weight: 700; }
+      & .stats-summary {
+        border: 0;
+        background: transparent;
+        padding: 2px 6px;
+        font-size: 14px;
+        color: var(--text-muted);
+        gap: 5px;
+      }
+      & .stats-summary strong { color: var(--tone); }
+      & .stats-list {
+        gap: 0;
+        min-height: 0;
+        padding: 0;
+        box-shadow: none;
+        border: 0;
+        border-top: 1px solid var(--border);
+        border-radius: 0;
+      }
+      & .stats-item { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0; }
+      & .classic-stats-heading, & .dates-text { display: none; }
+      & .history-toggle {
+        display: grid;
+        width: 100%;
+        grid-template-columns: 32px minmax(0,1fr) 24% 54px 20px;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 10px;
+        background: transparent;
+        font: inherit;
+        color: var(--text);
+        text-align: left;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      & .history-toggle:is(:hover,[aria-expanded="true"]) { background: var(--wash); }
+      & .history-toggle::after {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border: solid var(--tone);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+        justify-self: center;
+      }
+      & .history-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+      & .history-number { color: var(--text-muted); font-size: 12px; text-align: center; }
+      & .history-song :is(strong,small) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      & .history-song strong { font-size: 16px; letter-spacing: -.03em; }
+      & .history-song small { color: var(--text-muted); font-size: 13px; }
+      & .history-meter { height: 7px; border-radius: 5px; background: #ececf2; }
+      & .history-meter::before {
+        content: '';
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        width: var(--plays);
+        background: linear-gradient(90deg, var(--accent-primary), var(--tone));
+      }
+      & .history-toggle b { color: var(--tone); text-align: right; }
+      & .history-toggle[aria-expanded="true"] + .dates-text {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 12px 10px 16px 56px;
+      }
+      & .history-time { display: inline; }
+      & .history-separator { display: none; }
+      & .date-link {
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: var(--tone);
+        background: var(--bg-color);
+        text-decoration: none;
+        padding: 6px 11px;
+        border-radius: 9px;
+      }
+      & .date-link:is(:hover,.active-date) { background: var(--tone); color: white; }
+      & .stats-player-box {
+        padding: 16px;
+        border: 1px solid var(--border);
+        background: white;
+        border-radius: 18px;
+        gap: 12px;
+      }
+      & .stats-player-header { gap: 8px; overflow-wrap: anywhere; word-break: normal; }
+      & .stats-player-close-btn { flex-shrink: 0; border-radius: 20px; padding: 7px 12px; }
+      & .stats-player-wrapper { order: -1; flex-shrink: 0; border-radius: 12px; }
+      @media (orientation: landscape) and (min-width: 1051px) {
+        &:has(.stats-player-box) { padding-left: calc(var(--player-width) + 18px); }
+        & .stats-player-box {
+          position: fixed;
+          left: var(--gutter);
+          top: var(--history-top, 12px);
+          width: var(--player-width);
+          max-height: calc(100vh - var(--history-top, 12px) - 12px);
+          overflow: auto;
+          margin: 0;
+          z-index: 2;
+        }
+      }
+    }
+  }
+}
 </style>
 </head>
 <body>
@@ -959,6 +1500,11 @@
   </div>
 </div>
   
+  <div class="design-switch" role="group" aria-label="테스트 디자인">
+    <span>디자인 비교</span>
+    <button type="button" id="classicDesign" aria-pressed="true">기존안</button>
+    <button type="button" id="newDesign" aria-pressed="false">신규안</button>
+  </div>
   <header>
     <h1>Unofficial</h1>
     <div class="header-controls">
@@ -2882,6 +3428,7 @@
         const card = document.createElement('div');
         card.className = `song-card ${isActive ? 'active' : ''}${showStreamer ? ' song-card--scoped' : ''}`;
         card.dataset.songId = song.id;
+        card.dataset.start = song.startTimeRaw;
         
         const colors = this.getSongContextColors(song);
         card.style.setProperty('--song-primary', colors.primary);
@@ -2926,6 +3473,50 @@
         });
         
         div.appendChild(datesSpan);
+        // Keep the original anchors, including their video fallback and playback identity.
+        const classic = document.createElement('span');
+        classic.className = 'classic-stats-heading';
+        while (div.firstChild !== datesSpan) classic.append(div.firstChild);
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'history-toggle';
+        toggle.setAttribute('aria-expanded', 'false');
+        datesSpan.id = 'song-history-' + idx;
+        toggle.setAttribute('aria-controls', datesSpan.id);
+        toggle.style.setProperty('--plays', (100 * item.playCount / context.maxPlays) + '%');
+        toggle.innerHTML = '<span class="history-number"></span><span class="history-song"><strong></strong><small></small></span><span class="history-meter"></span><b></b>';
+        toggle.firstElementChild.textContent = idx + 1;
+        toggle.querySelector('strong').textContent = item.title;
+        toggle.querySelector('small').textContent = item.artist;
+        toggle.lastElementChild.textContent = item.playCount + '회';
+        toggle.title = item.title + ' · ' + item.artist;
+        div.prepend(classic, toggle);
+
+        const links = datesSpan.querySelectorAll('a');
+        item.playEvents.forEach((ev, i, events) => {
+          const link = links[i];
+          if (link.nextSibling) {
+            const separator = document.createElement('span');
+            separator.className = 'history-separator';
+            separator.textContent = link.nextSibling.textContent;
+            link.nextSibling.replaceWith(separator);
+          }
+          if (events[i - 1]?.date === ev.date || events[i + 1]?.date === ev.date) {
+            const time = document.createElement('span');
+            time.className = 'history-time';
+            time.textContent = ' · ' + ev.startRaw;
+            link.append(time);
+          }
+          link.addEventListener('click', () => toggle.setAttribute('aria-expanded', 'true'));
+        });
+        toggle.addEventListener('click', () => {
+          const open = toggle.getAttribute('aria-expanded') === 'true';
+          if (open && this.statsPlayerTrigger && datesSpan.contains(this.statsPlayerTrigger)) {
+            div.querySelector('.stats-player-close-btn').click();
+            toggle.focus({ preventScroll: true });
+          }
+          toggle.setAttribute('aria-expanded', String(!open));
+        });
         return div;
       }
 
@@ -2940,6 +3531,7 @@
       }
 
       renderPlaylist(songs, activeSongId, onPlay, showStreamer = false) {
+        if (this.previewSongCount) this.previewSongCount.textContent = songs.length.toLocaleString('ko-KR') + '곡';
         this.playlistRenderer.render(songs, { activeSongId, onPlay, showStreamer });
       }
 
@@ -3042,6 +3634,7 @@
 
         const fragment = document.createDocumentFragment();
         const context = { onToggleStatsPlayer };
+        context.maxPlays = items.reduce((max, item) => Math.max(max, item.playCount), 1);
 
         items.forEach((item, idx) => {
           fragment.appendChild(this.#createStatsCard(item, idx, context));
@@ -3087,6 +3680,13 @@
         this.statsPlayback = { box, trigger: dateAnchor };
 
         setTimeout(() => {
+          if (box.closest('#statsSongsPanel') && itemDiv.querySelector('.history-toggle')?.offsetWidth) {
+            if (getComputedStyle(box).position === 'fixed') return;
+            if (box.getBoundingClientRect().bottom > window.innerHeight) {
+              box.scrollIntoView({ block: 'nearest' });
+            }
+            return;
+          }
           if (this.statsPlayback?.box === box) itemDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, CONFIG.SCROLL_DELAY);
       }
@@ -4539,6 +5139,233 @@
     // =========================================================================
     const App = new KaraApp();
     window.addEventListener('DOMContentLoaded', () => App.init());
+    (() => {
+      const classic = document.getElementById('classicDesign');
+      const modern = document.getElementById('newDesign');
+      const footer = document.querySelector('footer');
+      const originalFooter = footer.textContent;
+      function selectDesign(enabled) {
+        footer.textContent = enabled ? '비공식 팬페이지 · 리액트KR 공식 사이트와 무관합니다.' : originalFooter;
+        document.documentElement.toggleAttribute('data-new-design', enabled);
+        classic.setAttribute('aria-pressed', String(!enabled));
+        modern.setAttribute('aria-pressed', String(enabled));
+      }
+      classic.addEventListener('click', () => selectDesign(false));
+      modern.addEventListener('click', () => selectDesign(true));
+    })();
+    (() => {
+      const select = document.getElementById('videoSelect');
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'broadcastToggle';
+      toggle.setAttribute('aria-controls', 'broadcastPanel');
+      document.querySelector('.header-controls').prepend(toggle);
+
+      const panel = document.createElement('aside');
+      panel.id = 'broadcastPanel';
+      panel.setAttribute('aria-label', '방송 목록');
+      panel.innerHTML = '<h2>방송 목록</h2><div class="broadcast-list"></div>';
+      document.querySelector('#tab-player .main-container').prepend(panel);
+      const list = panel.lastElementChild;
+      const heading = document.createElement('h2');
+      heading.id = 'songListHeading';
+      heading.textContent = '노래 목록';
+      const selected = document.createElement('span');
+      const count = document.createElement('small');
+      heading.append(count, selected);
+      App.ui.previewSongCount = count;
+      document.getElementById('panel-player').prepend(heading);
+
+      const narrow = matchMedia('(orientation: portrait), (max-width: 1050px)');
+      let wideOpen = true;
+      function setOpen(open) {
+        if (!narrow.matches) wideOpen = open;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? '☰　방송 목록 접기' : '☰　방송 목록 열기';
+        panel.hidden = !open;
+      }
+      function resetLayout() { setOpen(!narrow.matches && wideOpen); }
+      narrow.addEventListener('change', resetLayout);
+      resetLayout();
+      toggle.addEventListener('click', () => setOpen(panel.hidden));
+      function dismiss() {
+        if (narrow.matches && !panel.hidden) {
+          setOpen(false);
+          toggle.focus({ preventScroll: true });
+        }
+      }
+      panel.addEventListener('keydown', event => {
+        if (event.key === 'Escape') dismiss();
+      });
+      toggle.addEventListener('keydown', event => {
+        if (event.key === 'Escape') dismiss();
+      });
+
+      // Keep the live selector as the single source of broadcast IDs and selection.
+      function highlight() {
+        selected.textContent = select.value === 'ALL' ? '' : select.selectedOptions[0]?.text || '';
+        selected.title = selected.textContent;
+        for (const button of list.children) {
+          button.setAttribute('aria-pressed', String(button.value === select.value));
+        }
+      }
+      function populate() {
+        const fragment = document.createDocumentFragment();
+        for (const option of select.options) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.value = option.value;
+          button.title = option.text;
+          const separator = option.text.indexOf(' - ');
+          if (separator >= 0) {
+            const date = document.createElement('small');
+            date.textContent = option.text.slice(0, separator);
+            button.append(option.text.slice(separator + 3), date);
+          } else {
+            button.textContent = option.text.replace(/^📺 /, '');
+          }
+          button.addEventListener('click', () => {
+            if (select.value !== button.value) {
+              select.value = button.value;
+              select.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            dismiss();
+          });
+          fragment.append(button);
+        }
+        list.replaceChildren(fragment);
+        list.scrollTop = 0;
+        highlight();
+      }
+      new MutationObserver(populate).observe(select, { childList: true });
+      select.addEventListener('change', highlight);
+      populate();
+    })();
+    (() => {
+      const view = App.savedPlaylists;
+      const panel = document.getElementById('panel-playlists');
+      const menu = panel.querySelector('.saved-playlists-menu');
+      const originalActions = menu.querySelector('[data-playlist-menu="detail"]');
+      const actions = view.editButton.parentElement;
+      const desktop = matchMedia('(min-width: 901px)');
+      const narrow = matchMedia('(orientation: portrait), (max-width: 1050px)');
+      const root = document.documentElement;
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'libraryToggle';
+      menu.id = 'playlistLibrary';
+      toggle.setAttribute('aria-controls', menu.id);
+      document.querySelector('.header-controls').prepend(toggle);
+      const prompt = document.createElement('button');
+      prompt.type = 'button';
+      prompt.id = 'libraryPrompt';
+      prompt.textContent = '목록에서 플레이리스트를 선택해 주세요';
+      panel.append(prompt);
+      const pinned = document.createElement('div');
+      pinned.className = 'library-pinned';
+      const pinnedTitle = document.createElement('strong');
+      pinned.append(pinnedTitle);
+      menu.append(pinned);
+      let wideOpen = true;
+      let overlayOpen = false;
+      let active = false;
+
+      function expand(open) {
+        if (narrow.matches) overlayOpen = open;
+        else wideOpen = open;
+        panel.classList.toggle('library-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? '☰　목록 접기' : '☰　목록 열기';
+      }
+      toggle.addEventListener('click', () => expand(!panel.classList.contains('library-open')));
+      prompt.addEventListener('click', () => {
+        expand(true);
+        view.search.focus();
+      });
+      menu.addEventListener('keydown', event => {
+        if (active && event.key === 'Escape' && narrow.matches && view.editor.hidden) {
+          expand(false);
+          toggle.focus();
+        }
+      });
+      view.scopeButtons.forEach(button => button.addEventListener('click', () => {
+        if (active && !view.detail.hidden) view.closeDetail();
+      }, true));
+      view.results.addEventListener('click', event => {
+        if (active && narrow.matches && event.target.closest('[data-playlist-id]')) expand(false);
+      });
+
+      function sync() {
+        active = desktop.matches && root.hasAttribute('data-new-design') &&
+          root.dataset.theme === 'light' && !panel.hidden;
+        const browsing = active && view.editor.hidden;
+        panel.classList.toggle('library-layout', browsing);
+        if (browsing && view.browse.parentElement !== menu) menu.append(view.browse);
+        if (!browsing && view.browse.parentElement === menu) panel.insertBefore(view.browse, view.detail);
+        if (!active || !view.editor.hidden) overlayOpen = false;
+        expand(narrow.matches ? overlayOpen : wideOpen);
+
+        // Reuse the actual owner controls and their version-checked handlers.
+        const rows = view.results.querySelectorAll('[data-playlist-id]');
+        let selected;
+        for (const row of rows) {
+          const current = browsing && !view.detail.hidden && row.dataset.playlistId === view.openId;
+          row.classList.toggle('library-selected', current);
+          if (current) selected = row;
+        }
+        const editable = browsing && !view.detail.hidden && view.scope === 'mine' && !view.editButton.hidden;
+        pinned.hidden = !editable || !!selected;
+        pinnedTitle.textContent = pinned.hidden ? '' : view.title.textContent;
+        if (editable && selected) {
+          if (selected.nextElementSibling !== actions) selected.after(actions);
+        } else if (editable) {
+          // A search or a rename can filter the open card out of the results.
+          if (actions.parentElement !== pinned) pinned.append(actions);
+        } else if (actions.parentElement !== originalActions) originalActions.append(actions);
+      }
+      actions.classList.add('library-actions');
+      const observer = new MutationObserver(sync);
+      observer.observe(root, { attributes: true, attributeFilter: ['data-new-design', 'data-theme'] });
+      for (const node of [panel, view.detail, view.editor, view.editButton]) {
+        observer.observe(node, { attributes: true, attributeFilter: ['hidden'] });
+      }
+      observer.observe(view.results, { childList: true });
+      observer.observe(view.title, { childList: true });
+      desktop.addEventListener('change', sync);
+      narrow.addEventListener('change', () => { overlayOpen = false; sync(); });
+      sync();
+    })();
+    (() => {
+      const panel = document.getElementById('statsSongsPanel');
+      // Rewrapping filters and earlier histories can shift a deep selection.
+      panel.addEventListener('click', event => {
+        const link = event.target.closest('.date-link') ||
+          (event.target.closest('.stats-player-close-btn') && App.ui.statsPlayerTrigger);
+        if (!link || !panel.contains(link) || !panel.querySelector('.history-toggle')?.offsetWidth) return;
+        const before = link.getBoundingClientRect().top;
+        const fromTop = window.scrollY;
+        panel.addEventListener('click', () => {
+          if (!link.isConnected || !link.offsetWidth) return;
+          const after = link.getBoundingClientRect().top;
+          if (fromTop > 0 || after > window.innerHeight - 45) {
+            window.scrollBy({ top: after - before, behavior: 'instant' });
+          }
+          alignPlayer();
+        }, { once: true });
+      }, true);
+      // Pin the existing iframe without moving or recreating it as the layout changes.
+      function alignPlayer() {
+        const box = App.ui.statsPlayback?.box;
+        if (!box || !panel.contains(box)) return;
+        const top = Math.max(12, panel.getBoundingClientRect().top);
+        box.style.setProperty('--history-top', top + 'px');
+      }
+      window.addEventListener('scroll', alignPlayer, { passive: true });
+      window.addEventListener('resize', alignPlayer);
+      const observer = new MutationObserver(alignPlayer);
+      observer.observe(panel, { childList: true, subtree: true });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-new-design'] });
+    })();
   </script>
 </body>
 </html>
