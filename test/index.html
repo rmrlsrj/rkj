@@ -419,7 +419,7 @@
     .stats-container { max-width: 1200px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
     .stats-subnav-row { display: flex; align-items: center; gap: 22px; }
     .stats-subnav { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-bg); }
-    .stats-subnav .filter-btn { padding: 8px 14px; font-weight: 700; }
+    .stats-subnav .filter-btn { padding: 8px 14px; font-family: inherit; font-weight: 700; }
     .stats-source-note { display: none; margin: 0; color: var(--text-muted); font-size: 0.8rem; white-space: nowrap; }
     @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
       .stats-source-note { display: block; }
@@ -427,6 +427,7 @@
     .stats-subview { min-width: 0; }
     .stats-subview[hidden], .recap-panel [hidden] { display: none !important; }
     .recap-panel { display: flex; flex-direction: column; gap: 16px; }
+    .recap-panel button { font-family: inherit; }
     .recap-controls { display: flex; flex-wrap: wrap; gap: 12px; }
     .recap-controls label { display: flex; flex-direction: column; gap: 6px; flex: 0 1 180px; min-width: 0; color: var(--text-muted); font-size: 0.85rem; }
     .recap-select { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-bg); color: var(--text); font: inherit; font-size: max(16px, 0.9rem); }
@@ -528,11 +529,15 @@
       padding: 8px 12px; border-radius: 8px; scroll-margin-top: 24px;
     }
     .recap-event:nth-child(odd) { background: var(--card-bg); }
+    .recap-setlist .recap-event:nth-child(odd) {
+      background: color-mix(in srgb, var(--accent-primary) 14%, var(--panel-bg));
+    }
     .recap-event:has(> .date-link.active-date) {
       background: color-mix(in srgb, var(--accent-primary) 18%, var(--card-bg));
       box-shadow: inset 3px 0 var(--accent-primary);
     }
     .recap-event > .recap-note { flex: 1 1 15rem; min-width: 0; }
+    .recap-setlist .recap-event > .recap-note { flex: 0 1 auto; }
     .recap-event .stats-player-box { flex: 0 0 100%; min-width: 0; }
     .recap-event .date-link { color: var(--text); font-variant-numeric: tabular-nums; text-underline-offset: 3px; }
     .recap-event .date-link.active-date { font-weight: 700; box-shadow: 0 2px var(--accent-primary); }
@@ -1369,7 +1374,7 @@
             if (!broadcasts.has(rawVideoId)) {
               broadcasts.set(rawVideoId, { rawVideoId, videoId, videoTitle, entries: [] });
             }
-            broadcasts.get(rawVideoId).entries.push({ title: song.title, event });
+            broadcasts.get(rawVideoId).entries.push({ title: song.title, artist: song.artist, event });
           }
         }
         const ordered = [...broadcasts.values()].sort((a, b) =>
@@ -1383,12 +1388,13 @@
 
       function rankArtists(rankedSongs) {
         const artists = new Map();
-        for (const { recapArtist: name, title, playCount } of rankedSongs) {
+        for (const { recapArtist: name, recapArtistKo: nameKo = '', title, playCount } of rankedSongs) {
           if (!name) continue;
           if (!artists.has(name)) {
-            artists.set(name, { name, uniqueSongCount: 0, playCount: 0, topSong: { title, playCount } });
+            artists.set(name, { name, nameKo: '', uniqueSongCount: 0, playCount: 0, topSong: { title, playCount } });
           }
           const artist = artists.get(name);
+          if (!artist.nameKo && nameKo !== name) artist.nameKo = nameKo;
           artist.uniqueSongCount++;
           artist.playCount += playCount;
         }
@@ -1442,7 +1448,8 @@
 
           if (!periodSongs.has(record.songId)) {
             periodSongs.set(record.songId, {
-              songId: record.songId, title: record.title, artist: record.artist, recapArtist: record.recapArtist, lang, sourceType,
+              songId: record.songId, title: record.title, artist: record.artist,
+              recapArtist: record.recapArtist, recapArtistKo: record.recapArtistKo, lang, sourceType,
               playCount: 0, playEvents: []
             });
           }
@@ -1576,9 +1583,10 @@
 
           if (day.broadcasts.length > 1) setlist.append(element('h4', '', title));
           const events = element('ul', 'recap-event-list');
-          for (const { title: songTitle, event } of entries) {
+          for (const { title: songTitle, artist, event } of entries) {
             const item = element('li', 'recap-event');
             item.append(playback.createLink(event, item, `${event.startRaw} · ${songTitle}`));
+            if (artist) item.append(element('span', 'recap-note', artist));
             events.append(item);
           }
           setlist.append(events);
@@ -1594,12 +1602,12 @@
           return section;
         }
         const list = element('ol', 'recap-artists');
-        for (const { name, uniqueSongCount, playCount, topSong } of artists) {
+        for (const { name, nameKo, uniqueSongCount, playCount, topSong } of artists) {
           const row = element('li', 'recap-artist');
           const title = element('div', 'recap-artist-summary');
-          title.append(element('strong', '', name),
+          title.append(element('strong', '', nameKo ? `${name} (${nameKo})` : name),
             element('span', 'recap-value', `${number.format(uniqueSongCount)}곡 · ${number.format(playCount)}회`));
-          row.append(title, element('p', 'recap-note', `가장 많이 부른 곡 · ${topSong.title} ${number.format(topSong.playCount)}회`));
+          row.append(title, element('p', 'recap-note', `가장 많이 부른 곡 : ${topSong.title} ${number.format(topSong.playCount)}회`));
           list.append(row);
         }
         section.append(list);
@@ -1698,8 +1706,8 @@
         const favorites = card('자주 불렀던 노래');
         favorites.append(songList(result.topSongs, playback, true));
 
-        content.replaceChildren(busiestDayCard(result.busiestDay, playback), monthlyCard(result),
-          favorites, topArtistsCard(result.topArtists), discovery, palette);
+        content.replaceChildren(monthlyCard(result), busiestDayCard(result.busiestDay, playback),
+          topArtistsCard(result.topArtists), favorites, discovery, palette);
       }
 
       return { render };
@@ -1923,6 +1931,7 @@
           date, start, end, startTimeRaw: log.start_time || '0:00', endTimeRaw, duration: Math.max(0, end - start),
           recapDate: video.stream_date, recapLang: song.lang,
           recapArtist: String(song.artist_primary ?? '').trim() || String(song.artist_original ?? '').trim(),
+          recapArtistKo: String(song.artist_ko ?? '').trim(),
           recapHasStart: String(log.start_time ?? '').trim() !== '',
           rawVideoId: log.video_id, videoTitle, videoId: video.youtube_video_id, streamers: actualStreamers, searchText
         };
