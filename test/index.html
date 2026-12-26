@@ -543,7 +543,7 @@
       padding: 8px 12px; border-radius: 8px; scroll-margin-top: 24px;
     }
     .recap-event:nth-child(odd) { background: var(--card-bg); }
-    .recap-setlist .recap-event:nth-child(odd) {
+    .recap-performance-list .recap-event:nth-child(odd) {
       background: color-mix(in srgb, var(--accent-primary) 14%, var(--panel-bg));
     }
     .recap-event:has(> .date-link.active-date) {
@@ -557,22 +557,23 @@
     .recap-event .stats-player-header { gap: 8px; }
     .recap-event .stats-player-header strong { color: var(--text); }
     .recap-event .stats-player-close-btn { flex-shrink: 0; }
-    .recap-setlist .recap-event { display: block; padding: 0; }
-    .recap-setlist .date-link {
+    .recap-performance-list .recap-event { display: block; padding: 0; }
+    .recap-performance-list .date-link {
       display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
       padding: 10px 12px; border-radius: inherit; text-decoration: none;
     }
-    .recap-setlist .date-link:hover strong, .recap-setlist .date-link:focus-visible strong {
+    .recap-performance-list .date-link:hover strong, .recap-performance-list .date-link:focus-visible strong {
       text-decoration: underline; text-underline-offset: 3px;
     }
-    .recap-setlist .date-link.active-date { box-shadow: none; }
-    .recap-setlist .stats-player-box { margin: 0 12px 10px; }
-    .recap-setlist-time {
+    .recap-performance-list .date-link.active-date { box-shadow: none; }
+    .recap-performance-list .stats-player-box { margin: 0 12px 10px; }
+    .recap-performance-broadcast { font-size: .8rem; font-weight: 400; }
+    .recap-performance-time {
       display: flex; align-items: center; gap: 6px; padding: 3px 8px;
       border: 1px solid color-mix(in srgb, var(--accent-primary) 24%, var(--border)); border-radius: 999px;
       color: var(--text-muted); font-size: .75rem; white-space: nowrap;
     }
-    .recap-setlist-time::after {
+    .recap-performance-time::after {
       content: ""; border-block: 4px solid transparent; border-inline-start: 6px solid currentColor;
     }
     .recap-bars { display: grid; gap: 12px; }
@@ -1561,6 +1562,20 @@
         return list;
       }
 
+      function performanceRow({ title, artist, event }, playback, showBroadcast = false) {
+        const item = element('li', 'recap-event');
+        const link = playback.createLink(event, item, '');
+        const info = element('span', 'recap-song-info');
+        info.append(element('strong', '', title));
+        if (artist) info.append(element('span', 'recap-note', artist));
+        const broadcast = showBroadcast ? [event.streamDate, event.videoTitle].filter(Boolean).join(' · ') : '';
+        if (broadcast) info.append(element('span', 'recap-note recap-performance-broadcast', broadcast));
+        link.append(info, element('span', 'recap-performance-time', event.startRaw));
+        link.setAttribute('aria-label', [title, broadcast, `${event.startRaw}부터 재생`].filter(Boolean).join(' '));
+        item.append(link);
+        return item;
+      }
+
       function songList(songs, playback, showCounts = false) {
         if (!songs.length) return element('p', 'recap-note', '등록 기록 없음');
         const list = element('ul', showCounts ? 'recap-song-list recap-favorites' : 'recap-song-list');
@@ -1575,8 +1590,12 @@
           const history = element('details', 'recap-song-history');
           const summary = element('summary', '', `가창 이력 (${number.format(song.playCount)}회)`);
           summary.setAttribute('aria-label', `${song.title} ${summary.textContent}`);
-          const events = element('ul', 'recap-event-list');
+          const events = element('ul', showCounts ? 'recap-event-list recap-performance-list' : 'recap-event-list');
           for (const event of song.playEvents) {
+            if (showCounts) {
+              events.append(performanceRow({ title: song.title, artist: song.artist, event }, playback, true));
+              continue;
+            }
             const item = element('li', 'recap-event');
             const link = playback.createLink(event, item, `${event.streamDate} · ${event.startRaw}`);
             item.append(link);
@@ -1623,18 +1642,8 @@
           broadcasts.append(broadcast);
 
           if (day.broadcasts.length > 1) setlist.append(element('h4', '', title));
-          const events = element('ul', 'recap-event-list');
-          for (const { title: songTitle, artist, event } of entries) {
-            const item = element('li', 'recap-event');
-            const link = playback.createLink(event, item, '');
-            const info = element('span', 'recap-song-info');
-            info.append(element('strong', '', songTitle));
-            if (artist) info.append(element('span', 'recap-note', artist));
-            link.append(info, element('span', 'recap-setlist-time', event.startRaw));
-            link.setAttribute('aria-label', `${songTitle} ${event.startRaw}부터 재생`);
-            item.append(link);
-            events.append(item);
-          }
+          const events = element('ul', 'recap-event-list recap-performance-list');
+          for (const entry of entries) events.append(performanceRow(entry, playback));
           setlist.append(events);
         }
         section.append(summary, broadcasts, disclosure('그날의 세트리스트 펼쳐보기', setlist, playback));
