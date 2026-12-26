@@ -1348,6 +1348,10 @@
         return end.toISOString().slice(0, 10);
       }
 
+      function shortDate(date) {
+        return `${date.slice(2).replaceAll('-', '.')}.`;
+      }
+
       function card(title, layout = '') {
         const section = element('section', `recap-card ${layout}`.trim());
         section.append(element('h3', 'recap-card-title', title));
@@ -1413,8 +1417,8 @@
         const peak = Math.max(1, ...result.months.map(month => month.playCount ?? 0));
         for (const month of result.months) {
           const label = result.period.mode === 'annual'
-            ? `${Number(month.start.slice(5, 7))}월`
-            : `${(month.effectiveStart ?? month.start).slice(5)} ~ ${inclusiveEnd(month.effectiveEndExclusive ?? month.endExclusive).slice(5)}`;
+            ? `${month.start.slice(0, 4)}년 ${Number(month.start.slice(5, 7))}월`
+            : `${shortDate(month.effectiveStart ?? month.start)} ~ ${shortDate(inclusiveEnd(month.effectiveEndExclusive ?? month.endExclusive))}`;
           list.append(month.applicable
             ? barRow(label, `${number.format(month.playCount)}회`, month.playCount / peak)
             : barRow(label, '— 비대상', null));
@@ -1472,7 +1476,6 @@
           `각 비중은 전체 가창 ${number.format(result.playCount)}회 기준이며, 반올림으로 합계가 100%와 다를 수 있습니다.`));
 
         const favorites = card('자주 불렀던 노래', 'recap-card-wide');
-        if (result.topSongs.length > 10) favorites.append(element('p', 'recap-note', '10번째 곡과 가창 횟수가 같은 곡을 모두 표시합니다.'));
         favorites.append(songList(result.topSongs, playback, true));
 
         content.replaceChildren(overview, discovery, monthlyCard(result), palette, favorites);
