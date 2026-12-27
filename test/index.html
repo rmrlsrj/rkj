@@ -974,18 +974,76 @@
       font-weight: 700;
     }
 
-/* D-02. Smaller screens and dark mode keep the live controls. */
-#broadcastToggle, #broadcastPanel, #songListHeading { display: none; }
-html[data-new-design] footer { text-align: left; padding-inline: 3%; }
+/* Layout is independent of the selected theme. */
+html[data-new-design] {
+  --menu-radius: 5px;
+  --tone: color-mix(in srgb, var(--accent-primary) 62%, #211c36);
+  --wash: color-mix(in srgb, var(--accent-primary) 14%, var(--panel-bg));
+  --control-text: #525363;
+  --delete-text: #a7334d;
+  & :is(.design-switch button, .streamer-btn, .tab-btn, .filter-btn, #broadcastToggle, #libraryToggle):not([hidden]) {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.4;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  & :is(.design-switch button, .streamer-btn, .tab-btn, .filter-btn):not([hidden]) {
+    display: inline-flex;
+    border-radius: var(--menu-radius);
+    transition-property: color, background-color, border-color;
+  }
+  & .design-switch button[aria-pressed="true"] {
+    background: var(--tone);
+    color: var(--panel-bg);
+  }
+  & .streamer-btn.active, & #panel-player .filter-btn.active, & #statsSongsPanel .filter-btn.active {
+    color: var(--tone) !important;
+    background: var(--wash) !important;
+  }
+}
 @media (min-width: 901px) {
   html[data-new-design][data-theme="light"] {
-    --tone: color-mix(in srgb, var(--accent-primary) 62%, #211c36);
-    --wash: color-mix(in srgb, var(--accent-primary) 14%, white);
-    --gutter: max(3vw, (100vw - 1560px) / 2);
     --bg-color: #f6f7fa;
     --text: #22232b;
     --text-muted: #6c6e7b;
     --border: #e7e7ed;
+  }
+}
+html[data-new-design][data-theme="dark"] {
+  color-scheme: dark;
+  --tone: var(--accent-primary);
+  --control-text: var(--text-muted);
+  --delete-text: #ffacbb;
+}
+
+#broadcastToggle, #broadcastPanel, #songListHeading { display: none; }
+.fan-notice, html[data-new-design] body > footer { display: none; }
+html[data-new-design] .fan-notice {
+  display: block;
+  grid-area: 1 / 2;
+  color: #c6c9d0;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  html[data-new-design] .fan-notice { grid-area: 3 / 1 / 4 / -1; font-size: 11px; }
+}
+html[data-new-design] #playlist .song-card {
+  &:has(.song-date) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 4px 8px;
+    align-items: center;
+  }
+  & > div:first-child:has(.song-date), & .song-info-sub { display: contents; }
+  & .song-info-main { grid-column: 1 / -1; min-width: 0; }
+  & .song-info-sub-viewport { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .song-badge, & .song-date { align-self: center; }
+}
+@media (min-width: 901px) {
+  html[data-new-design][data-theme] {
+    --gutter: max(3vw, (100vw - 1560px) / 2);
+
 
     & body > header {
       display: grid;
@@ -993,7 +1051,7 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
       grid-template-rows: 68px auto;
       gap: 0 18px;
       padding: 0 var(--gutter);
-      background: linear-gradient(white 67px, var(--border) 67px 68px, transparent 68px);
+      background: linear-gradient(var(--panel-bg) 67px, var(--border) 67px 68px, transparent 68px);
       border: 0;
       box-shadow: none;
     }
@@ -1010,14 +1068,15 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
     & .streamer-nav, & .tab-nav { background: none; border: none; }
     & .theme-toggle-btn { grid-area: 1 / 4; }
     & .tab-nav { grid-area: 1 / 3; display: flex; gap: 20px; }
-    & .tab-btn {
-      padding: 10px 3px;
+    & .tab-nav .tab-btn:not([hidden]) {
+      padding: 9px 3px;
+      border-top: 2px solid transparent;
       border-radius: 0;
       border-bottom: 2px solid transparent;
       color: var(--text-muted);
       background: none;
     }
-    & .tab-btn:is(.active,:hover) { background: none; border-color: currentColor; color: var(--tone); }
+    & .tab-nav .tab-btn:not([hidden]):is(.active,:hover) { border-bottom-color: currentColor; color: var(--tone); }
     & .streamer-nav {
       grid-area: 2 / 1 / 3 / -1;
       display: flex;
@@ -1026,9 +1085,9 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
       padding: 14px 0;
     }
     & .streamer-btn, & #broadcastToggle {
-      border-radius: 24px;
+      border-radius: var(--menu-radius);
       padding: 9px 11px;
-      color: #525363;
+      color: var(--control-text);
       font: 600 13px 'Noto Sans KR', sans-serif;
       cursor: pointer;
     }
@@ -1039,6 +1098,7 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
       height: 8px;
       border-radius: 50%;
       margin-right: 7px;
+      flex: none;
       background: var(--dot);
     }
     & [data-streamer-target="ALL"] { --dot: #df7751; }
@@ -1054,9 +1114,9 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
     }
     & body:has(#tab-player.active #panel-player:not([hidden])) {
       & #broadcastToggle {
-        display: block;
+        display: inline-flex;
         grid-area: 2 / 1;
-        background: white;
+        background: var(--panel-bg);
         color: var(--tone);
         border: 1px solid var(--border);
       }
@@ -1079,7 +1139,7 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
     & #broadcastPanel, & .player-section-card, & #tab-player .playlist-section {
       padding: 18px;
       border-radius: 18px;
-      background: white;
+      background: var(--panel-bg);
       border: 1px solid var(--border);
       box-shadow: 0 6px 22px #22243c04;
       min-width: 0;
@@ -1131,7 +1191,7 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
     & .player-container { grid-area: 1 / 1 / 2 / -1; border-radius: 12px; }
     & .now-playing-card { grid-area: 2 / 1 / 3 / -1; border: 0; padding: 4px; }
     & .now-playing-card::before { display: none; }
-    & .now-playing-date { color: var(--tone); font-weight: 700; }
+    & .now-playing-date { color: var(--tone); font-weight: 600; }
     & .now-playing-title { font-size: clamp(20px, 1.8vw, 27px); letter-spacing: -.04em; }
     & #prevSongFlow, & #nextSongFlow {
       grid-row: 3;
@@ -1146,13 +1206,13 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
     & .desktop-song-flow-label { color: var(--tone); }
     & #videoSelect { display: none; }
     & #searchInput {
-      background: #f5f5f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' fill='none' stroke='%23757985' stroke-width='1.8'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13L18 18'/%3E%3C/svg%3E") no-repeat 12px center;
+      background: var(--bg-color) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' fill='none' stroke='%23757985' stroke-width='1.8'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13L18 18'/%3E%3C/svg%3E") no-repeat 12px center;
       border-radius: 11px;
       padding: 12px 36px 12px 39px;
     }
     & #searchInput:not(:focus) { border-color: transparent; }
     & #panel-player .filter-group { padding: 0; border: 0; gap: 1px; }
-    & #panel-player .filter-btn { border: none; border-radius: 24px; padding: 6px 7px; }
+    & #panel-player .filter-btn { border: none; border-radius: var(--menu-radius); padding: 6px 7px; }
     & #panel-player .filter-groups { justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     & #playlist { gap: 0; }
     & #playlist .song-card {
@@ -1163,8 +1223,6 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
       padding: 12px 9px;
     }
     & #playlist .song-card:is(.active,:hover) { border-radius: 10px; background: var(--song-light, var(--wash)); transform: none; }
-    & #playlist .song-card::after { content: attr(data-start); font-size: 12px; margin-left: 8px; }
-    & footer { background: transparent; border: none; padding: 10px var(--gutter); }
 
     @media (orientation: portrait), (max-width: 1050px) {
       & body:has(#tab-player.active) { height: auto; min-height: 100vh; overflow: auto; }
@@ -1199,13 +1257,13 @@ html[data-new-design] footer { text-align: left; padding-inline: 3%; }
 html[data-new-design] #panel-playlists:not(:has([data-playlist-scope="mine"].active)) #savedPlaylistCreate,
 html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
 @media (min-width: 901px) {
-  html[data-new-design][data-theme="light"] {
+  html[data-new-design][data-theme] {
     & body:has(#panel-playlists.library-layout) {
       & #libraryToggle {
-        display: block;
+        display: inline-flex;
         grid-area: 2 / 1;
-        background: white;
-        border-radius: 24px;
+        background: var(--panel-bg);
+        border-radius: var(--menu-radius);
         padding: 9px 11px;
         color: var(--tone);
         border: 1px solid var(--border);
@@ -1232,7 +1290,7 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
       }
       & #playlistLibrary, & #savedPlaylistsDetail, & #libraryPrompt {
         border: 1px solid var(--border);
-        background: white;
+        background: var(--panel-bg);
         padding: 16px;
         min-width: 0;
         border-radius: 18px;
@@ -1260,11 +1318,11 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
         width: 100%;
         padding: 4px;
         background: var(--bg-color);
-        border-radius: 24px;
+        border-radius: var(--menu-radius);
       }
       & [data-playlist-scope] { border: 0; padding: 8px 4px; background: none; }
       & [data-playlist-scope].active {
-        background: white;
+        background: var(--panel-bg);
         box-shadow: 0 1px 5px #27233a18;
         color: var(--tone);
       }
@@ -1284,11 +1342,11 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
         background: var(--wash);
         border-radius: 0 0 12px 12px;
       }
-      & .library-actions .filter-btn { background: white; }
-      & #savedPlaylistDelete { color: #a7334d; }
+      & .library-actions .filter-btn { background: var(--panel-bg); }
+      & #savedPlaylistDelete { color: var(--delete-text); }
     }
     & #panel-playlists {
-      & .filter-btn { border-radius: 20px; padding: 7px 12px; }
+      & .filter-btn { border-radius: var(--menu-radius); padding: 7px 12px; }
       & .saved-playlists-row {
         border: 0;
         background: transparent;
@@ -1300,7 +1358,7 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
       & #savedPlaylistSongs { gap: 2px; }
       & #savedPlaylistSongs .saved-playlists-row { border-bottom: 1px solid var(--border); }
       & #savedPlaylistTitle { font-size: 21px; }
-      & .search-input, & .video-select { background: #f6f7fa; border-radius: 10px; }
+      & .search-input, & .video-select { background: var(--bg-color); border-radius: 10px; }
       & .playlist-editor-pane { padding: 10px 4px; }
       & #playlistEditor .saved-playlists-row { padding: 7px; }
       & #playlistEditor .filter-btn { flex-shrink: 0; }
@@ -1324,17 +1382,39 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
 
 /* D-04. Recap keeps its own cards and inline player. */
 .history-toggle, .history-time { display: none; }
-@media (min-width: 901px) {
-  html[data-new-design][data-theme="light"] {
+html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
+@media screen {
+  html[data-new-design][data-theme] {
+    @media (max-width: 900px) {
+      & #tab-stats {
+        --gutter: 3vw;
+        padding-top: 12px;
+      }
+    }
+    @media (max-width: 450px) {
+      & body > header {
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 4px;
+        padding-inline: 8px;
+        & h1 { font-size: 16px; }
+        & .tab-btn { padding-inline: 6px; }
+        & .streamer-nav {
+          grid-column: 1 / -1;
+          width: calc(100% - 38px);
+          gap: 1px;
+        }
+        & .streamer-btn { flex: 1; padding-inline: 0; }
+      }
+    }
     & .stats-container:has(#statsSongsPanel:not([hidden])) {
       padding: 0 var(--gutter) 20px;
       max-width: none;
       gap: 14px;
     }
-    & .stats-subnav { border-radius: 24px; background: #eceef4; border: 0; }
-    & .stats-subnav .filter-btn { border-radius: 20px; }
+    & .stats-subnav { border-radius: 8px; background: var(--border); border: 0; }
+    & .stats-subnav .filter-btn { border-radius: var(--menu-radius); }
     & .stats-subnav .filter-btn:is(.active,:hover) {
-      background: white;
+      background: var(--panel-bg);
       color: var(--tone);
       box-shadow: 0 1px 5px #27233a18;
     }
@@ -1372,21 +1452,39 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
         padding: 0;
         border: none;
         gap: 3px;
+        position: relative;
+        padding-left: 54px;
+        min-width: 0;
       }
-      & .filter-group::before { color: var(--text-muted); font-size: 13px; font-weight: 700; margin-right: 8px; }
+      & .filter-group::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 42px;
+        display: flex;
+        align-items: center;
+        border-right: 1px solid var(--border);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+      }
       & .filter-group:first-child::before { content: '분류'; }
       & .filter-group:last-child::before { content: '정렬'; }
       & .filter-btn {
         padding: 7px 7px;
-        font: 500 13px 'Noto Sans KR', sans-serif;
+        font: 600 13px 'Noto Sans KR', sans-serif;
         letter-spacing: -.035em;
-        border-radius: 24px;
+        border-radius: var(--menu-radius);
         white-space: nowrap;
       }
       & .filter-btn:is(.active,:hover) { background: var(--wash); color: var(--tone); font-weight: 700; }
+      & .stats-summary, & .stats-list {
+        width: min(100%, 820px);
+        justify-self: center;
+      }
       & .stats-summary {
         border: 0;
-        background: transparent;
+        /* Override the legacy Nao and Choke theme backgrounds. */
+        background: transparent !important;
         padding: 2px 6px;
         font-size: 14px;
         color: var(--text-muted);
@@ -1407,7 +1505,7 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
       & .history-toggle {
         display: grid;
         width: 100%;
-        grid-template-columns: 32px minmax(0,1fr) 24% 54px 20px;
+        grid-template-columns: 32px minmax(0,1fr) 34% 54px 20px;
         align-items: center;
         gap: 14px;
         padding: 12px 10px;
@@ -1434,7 +1532,7 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
       & .history-song :is(strong,small) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       & .history-song strong { font-size: 16px; letter-spacing: -.03em; }
       & .history-song small { color: var(--text-muted); font-size: 13px; }
-      & .history-meter { height: 7px; border-radius: 5px; background: #ececf2; }
+      & .history-meter { height: 7px; border-radius: 5px; background: var(--border); }
       & .history-meter::before {
         content: '';
         display: block;
@@ -1459,19 +1557,36 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
         background: var(--bg-color);
         text-decoration: none;
         padding: 6px 11px;
-        border-radius: 9px;
+        border-radius: var(--menu-radius);
       }
-      & .date-link:is(:hover,.active-date) { background: var(--tone); color: white; }
+      & .date-link:is(:hover,.active-date) { background: var(--tone); color: var(--panel-bg) !important; }
       & .stats-player-box {
         padding: 16px;
         border: 1px solid var(--border);
-        background: white;
+        background: var(--panel-bg);
         border-radius: 18px;
         gap: 12px;
       }
       & .stats-player-header { gap: 8px; overflow-wrap: anywhere; word-break: normal; }
-      & .stats-player-close-btn { flex-shrink: 0; border-radius: 20px; padding: 7px 12px; }
+      & .stats-player-close-btn { flex-shrink: 0; border-radius: var(--menu-radius); padding: 7px 12px; }
       & .stats-player-wrapper { order: -1; flex-shrink: 0; border-radius: 12px; }
+      @media (max-width: 700px) {
+        & .stats-header-box { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 10px; }
+        & .search-input, & .video-select { font-size: 16px; }
+        & .stats-header-controls { padding: 8px; gap: 6px; }
+        & .filter-group { width: 100%; padding-left: 40px; gap: 2px; }
+        & .filter-group::before { width: 34px; font-size: 12px; }
+        & .filter-btn { padding: 8px 6px; }
+        & .history-toggle {
+          grid-template-columns: 24px minmax(0,1fr) 42px 14px;
+          gap: 5px 7px;
+          padding: 10px 4px;
+        }
+        & .history-song strong { font-size: 15px; }
+        & .history-meter { grid-area: 2 / 2 / 3 / 4; height: 4px; }
+        & .history-toggle[aria-expanded="true"] + .dates-text { padding: 10px 0; }
+        & .stats-player-box { padding: 8px; }
+      }
       @media (orientation: landscape) and (min-width: 1051px) {
         &:has(.stats-player-box) { padding-left: calc(var(--player-width) + 18px); }
         & .stats-player-box {
@@ -3428,7 +3543,6 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
         const card = document.createElement('div');
         card.className = `song-card ${isActive ? 'active' : ''}${showStreamer ? ' song-card--scoped' : ''}`;
         card.dataset.songId = song.id;
-        card.dataset.start = song.startTimeRaw;
         
         const colors = this.getSongContextColors(song);
         card.style.setProperty('--song-primary', colors.primary);
@@ -5142,10 +5256,11 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
     (() => {
       const classic = document.getElementById('classicDesign');
       const modern = document.getElementById('newDesign');
-      const footer = document.querySelector('footer');
-      const originalFooter = footer.textContent;
+      const notice = document.createElement('small');
+      notice.className = 'fan-notice';
+      notice.textContent = '비공식 팬페이지 · 리액트KR 공식 사이트와 무관합니다.';
+      document.querySelector('body > header h1').after(notice);
       function selectDesign(enabled) {
-        footer.textContent = enabled ? '비공식 팬페이지 · 리액트KR 공식 사이트와 무관합니다.' : originalFooter;
         document.documentElement.toggleAttribute('data-new-design', enabled);
         classic.setAttribute('aria-pressed', String(!enabled));
         modern.setAttribute('aria-pressed', String(enabled));
@@ -5296,8 +5411,7 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
       });
 
       function sync() {
-        active = desktop.matches && root.hasAttribute('data-new-design') &&
-          root.dataset.theme === 'light' && !panel.hidden;
+        active = desktop.matches && root.hasAttribute('data-new-design') && !panel.hidden;
         const browsing = active && view.editor.hidden;
         panel.classList.toggle('library-layout', browsing);
         if (browsing && view.browse.parentElement !== menu) menu.append(view.browse);
@@ -5325,7 +5439,7 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
       }
       actions.classList.add('library-actions');
       const observer = new MutationObserver(sync);
-      observer.observe(root, { attributes: true, attributeFilter: ['data-new-design', 'data-theme'] });
+      observer.observe(root, { attributes: true, attributeFilter: ['data-new-design'] });
       for (const node of [panel, view.detail, view.editor, view.editButton]) {
         observer.observe(node, { attributes: true, attributeFilter: ['hidden'] });
       }
@@ -5337,6 +5451,11 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
     })();
     (() => {
       const panel = document.getElementById('statsSongsPanel');
+      const shuffle = panel.querySelector('.stats-sort-btn[data-sort="SHUFFLE"]');
+      const dice = document.createElement('span');
+      dice.className = 'stats-dice';
+      dice.textContent = '🎲 ';
+      shuffle.replaceChildren(dice, '랜덤');
       // Rewrapping filters and earlier histories can shift a deep selection.
       panel.addEventListener('click', event => {
         const link = event.target.closest('.date-link') ||
