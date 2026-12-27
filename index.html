@@ -1187,7 +1187,12 @@ html[data-new-design] #playlist .song-card {
       text-overflow: ellipsis;
       cursor: pointer;
     }
-    & #broadcastPanel small { display: block; color: var(--text-muted); margin-top: 3px; }
+    & #broadcastPanel button[data-streamer] {
+      --wash: color-mix(in srgb, var(--accent-primary) 14%, var(--panel-bg));
+      --tone: color-mix(in srgb, var(--accent-primary) 62%, #211c36);
+    }
+    &[data-theme="dark"] #broadcastPanel button[data-streamer] { --tone: var(--accent-primary); }
+    & #broadcastPanel small { display: block; color: var(--text-muted); margin-top: 3px; white-space: normal; word-break: keep-all; }
     & #broadcastPanel button[aria-pressed="true"] { font-weight: 700; }
     & .player-section-card {
       display: grid;
@@ -2685,7 +2690,8 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
           recapArtist: String(song.artist_primary ?? '').trim() || String(song.artist_original ?? '').trim(),
           recapArtistKo: String(song.artist_ko ?? '').trim(),
           recapHasStart: String(log.start_time ?? '').trim() !== '',
-          rawVideoId: log.video_id, videoTitle, videoId: video.youtube_video_id, streamers: actualStreamers, searchText
+          rawVideoId: log.video_id, videoTitle, videoStreamers: video.streamer_id,
+          videoId: video.youtube_video_id, streamers: actualStreamers, searchText
         };
       }
 
@@ -2855,7 +2861,10 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       getUniqueMainVideos() {
         const map = new Map();
         this.getMainSongs().forEach(s => {
-          if (s.rawVideoId && !map.has(s.rawVideoId)) map.set(s.rawVideoId, { id: s.rawVideoId, date: s.date, title: s.videoTitle });
+          if (!s.rawVideoId || map.has(s.rawVideoId)) return;
+          const video = { id: s.rawVideoId, date: s.date, title: s.videoTitle };
+          if (this.#mainScopeKey === 'ALL') video.streamers = s.videoStreamers;
+          map.set(s.rawVideoId, video);
         });
         return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
       }
@@ -3401,7 +3410,10 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
 
       #populateVideoOptions(selectEl, videoList, currentId) {
         let html = `<option value="ALL">📺 전체 방송 보기 (${videoList.length}개 방송)</option>`;
-        videoList.forEach(v => html += `<option value="${Utils.escapeHtml(v.id)}">${Utils.escapeHtml(v.title ? `${v.date} - ${v.title}` : v.date)}</option>`);
+        videoList.forEach(v => {
+          const names = v.streamers ? ` data-streamers="${Utils.escapeHtml(v.streamers)}"` : '';
+          html += `<option value="${Utils.escapeHtml(v.id)}"${names}>${Utils.escapeHtml(v.title ? `${v.date} - ${v.title}` : v.date)}</option>`;
+        });
         selectEl.innerHTML = html;
         selectEl.value = currentId || 'ALL';
       }
@@ -5341,13 +5353,19 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
           button.type = 'button';
           button.value = option.value;
           button.title = option.text;
+          const names = [...new Set((option.dataset.streamers || '').split(',').map(name => name.trim()).filter(Boolean))];
+          const suffix = names.length ? ' · ' + names.join(', ') : '';
+          if (names.length === 1) {
+            const key = Object.keys(STREAMER_MAP).find(key => STREAMER_MAP[key].dbId === names[0]);
+            if (key) button.dataset.streamer = key;
+          }
           const separator = option.text.indexOf(' - ');
           if (separator >= 0) {
             const date = document.createElement('small');
-            date.textContent = option.text.slice(0, separator);
+            date.textContent = option.text.slice(0, separator) + suffix;
             button.append(option.text.slice(separator + 3), date);
           } else {
-            button.textContent = option.text.replace(/^📺 /, '');
+            button.textContent = option.text.replace(/^📺 /, '') + suffix;
           }
           button.addEventListener('click', () => {
             if (select.value !== button.value) {
