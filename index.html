@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-new-design lang="ko" data-theme="light" data-streamer="kira">
+<html lang="ko" data-theme="light" data-streamer="kira">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,8 +37,7 @@
     [data-streamer="choke"] { --accent-primary: var(--choke-primary); --accent-secondary: var(--choke-secondary); --accent-hover: var(--choke-hover); --accent-light: var(--choke-light); }
     
     /* 텐텐 라이트모드 통계 전용 색상 */
-    [data-theme="light"][data-streamer="tenten"] .stats-item .date-link,
-    [data-theme="light"][data-streamer="tenten"] .stats-item .count-text { color: #d96b6a; }
+    [data-theme="light"][data-streamer="tenten"] .stats-item .date-link { color: #d96b6a; }
 
     /* ----------------------------------------------------
        ✨ 아사미야 나오(Nao) 테마 가독성 패치 (라이트/다크 분리)
@@ -62,8 +61,7 @@
     }
     
     [data-theme="light"][data-streamer="nao"] .stats-summary strong,
-    [data-theme="light"][data-streamer="nao"] .stats-item .date-link,
-    [data-theme="light"][data-streamer="nao"] .stats-item .count-text { color: #6a4a1e; }
+    [data-theme="light"][data-streamer="nao"] .stats-item .date-link { color: #6a4a1e; }
 
     /* 다크 모드 (다크초코 배경 + 밝은 골드 글씨) */
     [data-theme="dark"][data-streamer="nao"] .streamer-btn.active,
@@ -81,8 +79,7 @@
     }
 
     [data-theme="dark"][data-streamer="nao"] .stats-summary strong,
-    [data-theme="dark"][data-streamer="nao"] .stats-item .date-link,
-    [data-theme="dark"][data-streamer="nao"] .stats-item .count-text { color: #ffd68e; }
+    [data-theme="dark"][data-streamer="nao"] .stats-item .date-link { color: #ffd68e; }
     /* ---------------------------------------------------- */
 
     /* 치카치카 쵸케(Choke) 테마 가독성 패치 */
@@ -103,8 +100,7 @@
     }
 
     [data-theme="light"][data-streamer="choke"] .stats-summary strong,
-    [data-theme="light"][data-streamer="choke"] .stats-item .date-link,
-    [data-theme="light"][data-streamer="choke"] .stats-item .count-text { color: #3E6170; }
+    [data-theme="light"][data-streamer="choke"] .stats-item .date-link { color: #3E6170; }
 
     /* 다크 모드 */
     [data-theme="dark"][data-streamer="choke"] .streamer-btn.active,
@@ -122,17 +118,14 @@
     }
 
     [data-theme="dark"][data-streamer="choke"] .stats-summary strong,
-    [data-theme="dark"][data-streamer="choke"] .stats-item .date-link,
-    [data-theme="dark"][data-streamer="choke"] .stats-item .count-text { color: #D7F1FA; }
+    [data-theme="dark"][data-streamer="choke"] .stats-item .date-link { color: #D7F1FA; }
 
     /* 스야 라이트/다크 색상 처리 */
     [data-streamer="suya"] .stats-summary strong,
-    [data-streamer="suya"] .stats-item .date-link,
-    [data-streamer="suya"] .stats-item .count-text { color: #63554d; }
+    [data-streamer="suya"] .stats-item .date-link { color: #63554d; }
 
     [data-theme="dark"][data-streamer="suya"] .stats-summary strong,
-    [data-theme="dark"][data-streamer="suya"] .stats-item .date-link,
-    [data-theme="dark"][data-streamer="suya"] .stats-item .count-text { color: #d9ccc2; }
+    [data-theme="dark"][data-streamer="suya"] .stats-item .date-link { color: #d9ccc2; }
 
     /* 전체 범위(ALL) UI 색상 */
     [data-main-scope="ALL"] .streamer-btn[data-streamer-target="ALL"].active,
@@ -158,48 +151,14 @@
     header { background-color: var(--panel-bg); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: background-color 0.3s ease, border-color 0.3s ease; }
     header h1 { font-size: 1.2rem; font-weight: 700; color: var(--text); }
     .header-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 900px), (min-width: 901px) {
+      .header-controls { display: contents; }
+    }
     .theme-toggle-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 4px; border-radius: 50%; transition: transform 0.2s; }
     .theme-toggle-btn:hover { transform: scale(1.1); }
     .streamer-nav, .tab-nav { display: flex; gap: 4px; background-color: var(--bg-color); padding: 4px; border-radius: 8px; border: 1px solid var(--border); flex-wrap: nowrap; }
     .streamer-btn, .tab-btn { flex: 0 0 auto; white-space: nowrap; }
     
-    @media (min-width: 901px) {
-      header {
-        display: grid;
-        grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
-        align-items: center;
-        column-gap: 12px;
-        flex-wrap: nowrap;
-      }
-      header h1 {
-        grid-column: 1;
-        justify-self: start;
-      }
-      header .header-controls {
-        grid-column: 2;
-        justify-self: center;
-        max-width: calc(100vw - 32px);
-        flex-wrap: nowrap;
-      }
-    }
-
-    @media (min-width: 901px) and (max-width: 1200px) {
-      header .header-controls {
-        gap: 8px;
-      }
-      header .streamer-nav {
-        gap: 2px;
-      }
-      header .streamer-btn {
-        padding: 6px 10px;
-      }
-      header .tab-nav {
-        gap: 2px;
-      }
-      header .tab-btn {
-        padding: 6px 12px;
-      }
-    }
     .streamer-btn { padding: 6px 14px; border-radius: 6px; border: none; background-color: transparent; color: var(--text-muted); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
     @media (max-width: 900px) {
       header {
@@ -215,10 +174,6 @@
 
       header h1 {
         grid-area: title;
-      }
-
-      header .header-controls {
-        display: contents;
       }
 
       header .theme-toggle-btn {
@@ -242,8 +197,6 @@
       .streamer-btn {
         font-size: 0;
         padding: 6px 10px;
-        flex: 0 0 auto;
-        white-space: nowrap;
       }
       .streamer-btn[data-streamer-target="ALL"]::after { content: "전체"; font-size: 0.85rem; }
       .streamer-btn[data-streamer-target="kira"]::after { content: "키라"; font-size: 0.85rem; }
@@ -257,8 +210,6 @@
         font-size: 0.85rem;
       }
     }
-    .streamer-btn.active { background-color: var(--accent-hover); color: #fff; }
-    .streamer-btn[data-streamer-target="ALL"].active { background: linear-gradient(135deg, #ff4b3e 0%, #ff9a18 100%); color: #fff; }
     .streamer-btn[data-streamer-target="ALL"]:hover { background: linear-gradient(135deg, #ff4b3e 0%, #ff9a18 100%); color: #fff; }
     .tab-btn { padding: 6px 16px; border-radius: 6px; border: none; background-color: transparent; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
     .tab-btn.active, .tab-btn:hover { background: linear-gradient(135deg, #ff4b3e 0%, #ff9a18 100%); color: #fff; border-color: transparent; }
@@ -284,6 +235,7 @@
     .saved-playlists-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .saved-playlists-heading { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
     .saved-playlists-meta { margin: 0; color: var(--text-muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+    #savedPlaylistsPublicError:not(:empty) { display: block; margin-top: 6px; }
     #panel-playlists { gap: 12px; }
     .saved-playlists-menu { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
     .saved-playlists-account { display: flex; align-items: center; margin-inline-start: auto; }
@@ -292,7 +244,7 @@
     .saved-playlists-meta:empty { display: none; }
     .saved-playlists-menu > .saved-playlists-toolbar { display: none; flex: 1 1 auto; }
     #panel-playlists:has(> #savedPlaylistsBrowse:not([hidden])) .saved-playlists-menu > [data-playlist-menu="browse"],
-    #panel-playlists:has(> #savedPlaylistsDetail:not([hidden])) .saved-playlists-menu > [data-playlist-menu="detail"],
+    #panel-playlists:not(.library-layout):has(> #savedPlaylistsDetail:not([hidden])) .saved-playlists-menu > [data-playlist-menu="detail"],
     #panel-playlists:has(> #playlistEditor:not([hidden])) .saved-playlists-menu > [data-playlist-menu="editor"] { display: flex; }
     #playlistAuthStatus { flex-basis: 100%; }
     .saved-playlists-toolbar { justify-content: space-between; gap: 8px; }
@@ -304,7 +256,6 @@
     #panel-playlists .saved-playlists-primary {
       border-color: var(--accent-primary); background: var(--accent-light); color: var(--text);
     }
-    .saved-playlists-toolbar .saved-playlists-primary:disabled { opacity: 0.55; cursor: default; }
     .saved-playlists-detail-header { display: grid; gap: 5px; padding: 2px 0 10px; border-bottom: 1px solid var(--border); }
     .saved-playlists-detail-header .saved-playlists-heading { font-size: 1.15rem; }
     .saved-playlists-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -647,16 +598,9 @@
 
     .stats-list { background-color: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 500px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); transition: background-color 0.3s, border-color 0.3s; position: relative; }
     .stats-item { background-color: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-size: 0.9rem; line-height: 1.5; color: var(--text); word-break: break-all; scroll-margin-top: 24px; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
-    .stats-item .index-text { font-weight: 700; color: var(--text-muted); margin-right: 6px; }
-    .stats-item .title-text {
-      font-weight: 700;
-      color: var(--text);
-    }
-    .stats-item .artist-text { color: var(--text-muted); }
     .stats-item .dates-text { color: var(--text-muted); font-size: 0.85rem; }
     .stats-item .date-link { color: var(--accent-primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; transition: all 0.2s; padding: 2px 4px; white-space: nowrap; }
     .stats-item .date-link.active-date { color: #fff !important; background-color: var(--accent-hover); border-radius: 4px; text-decoration: none; font-weight: bold; }
-    .stats-item .count-text { font-weight: 700; color: var(--accent-primary); margin-left: 4px; white-space: nowrap; }
 
     .stats-player-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 8px; animation: fadeIn 0.25s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
@@ -666,7 +610,6 @@
     .stats-player-close-btn:hover { background-color: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
     .stats-player-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background-color: #000; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
     .stats-player-wrapper iframe, .stats-player-wrapper div#statsPlayerTarget { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-    footer { text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border); background-color: var(--panel-bg); transition: background-color 0.3s, border-color 0.3s; }
     .back-to-top { position: fixed; bottom: 30px; right: 30px; background-color: var(--accent-primary); color: #fff; border: none; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.2s, background-color 0.3s; z-index: 1000; }
     .back-to-top.show { opacity: 1; pointer-events: auto; }
     .back-to-top:hover { transform: translateY(-3px); background-color: var(--accent-hover); }
@@ -719,7 +662,7 @@
     .desktop-song-flow { display: none; }
 
     @media (min-width: 901px), (hover: hover) and (pointer: fine) and (min-width: 700px) and (max-width: 900px) {
-          .now-playing-meta { display: flex; }
+      .now-playing-meta { display: flex; }
       /* 재생 탭이 열린 동안 모니터 한 화면 안에서만 구성 */
       body:has(#tab-player.active) {
         height: 100vh;
@@ -736,26 +679,16 @@
 
       /* 좌우 패널이 화면의 남은 높이를 모두 사용 */
       .main-container {
-        flex: 1 1 auto;
         min-height: 0;
-        width: 100%;
-        max-width: 1640px;
         height: 100%;
-        grid-template-columns: minmax(0, 1.08fr) minmax(500px, 0.92fr);
-        gap: 20px;
-        padding: 20px 24px;
         align-items: stretch;
         overflow: hidden;
       }
 
       /* 좌측: 재생 흐름을 담는 바깥 영역 (카드 스타일 없음, 페이지 배경만 표시) */
       .player-section {
-        grid-column: 1;
-        min-width: 0;
         min-height: 0;
         height: 100%;
-        display: flex;
-        flex-direction: column;
         gap: 0;
         background: var(--bg-color);
         overflow-y: auto;
@@ -765,26 +698,17 @@
       /* 실제 카드 스타일은 내용물 높이만큼만 감싸는 내부 래퍼가 담당 */
       .player-section-card {
         flex: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        background: var(--panel-bg);
-        border: 1px solid var(--border);
-        border-radius: 12px;
         overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       }
 
       /* 지난곡 / 다음곡: 현재곡보다 낮은 위계 */
       .desktop-song-flow {
         display: block;
         flex: 0 0 auto;
-        padding: 10px 16px;
         cursor: pointer;
         opacity: 0.62;
         transition: opacity 0.2s, background-color 0.2s;
       }
-      #prevSongFlow { border-bottom: 1px solid var(--border); }
-      #nextSongFlow { border-top: 1px solid var(--border); }
       .desktop-song-flow:hover { opacity: 0.9; background: var(--card-bg); }
       .desktop-song-flow.is-empty { cursor: default; opacity: 0.35; }
       .desktop-song-flow.is-empty:hover { background: transparent; }
@@ -810,7 +734,6 @@
         height: auto;
         padding-bottom: 0;
         aspect-ratio: 16 / 9;
-        border-radius: 0;
         box-shadow: none;
       }
 
@@ -818,22 +741,15 @@
       .now-playing-card {
         flex: 0 0 auto;
         margin: 0;
-        padding: 14px 20px;
         border: 0;
         border-radius: 0;
-        border-top: 1px solid var(--border);
         box-shadow: none;
       }
 
       /* 우측 패널도 좌측과 같은 화면 높이를 사용 */
       .playlist-section {
-        grid-column: 2;
-        min-width: 0;
         min-height: 0;
         height: 100%;
-        padding: 14px 16px;
-        display: flex;
-        flex-direction: column;
         overflow: hidden;
       }
 
@@ -937,53 +853,34 @@
       }
     }
 
-    /* 중간 폭 데스크톱 보정 */
-    @media (min-width: 901px) and (max-width: 1200px) {
+    /* 700~900px 마우스 화면만 별도 2열 배치를 사용한다. */
+    @media (hover: hover) and (pointer: fine) and (min-width: 700px) and (max-width: 900px) {
       .main-container {
-        grid-template-columns: minmax(0, 1fr) minmax(420px, 0.9fr);
-        gap: 14px;
-        padding: 16px 20px;
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: 1640px;
+        grid-template-columns: minmax(0, 1.08fr) minmax(500px, 0.92fr);
+        gap: 20px;
+        padding: 20px 24px;
       }
-    }
-
-    /* 작은/저해상도 모니터 보정 */
-    @media (min-width: 901px) and (max-height: 900px) {
-      .main-container {
-        grid-template-columns: clamp(380px, calc(0.87 * 100vh - 140px), 640px) minmax(560px, 1fr);
+      .player-section { grid-column: 1; }
+      .playlist-section { grid-column: 2; padding: 14px 16px; }
+      .player-section-card {
+        display: flex;
+        flex-direction: column;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       }
-
-      .now-playing-card { padding: 10px 18px; }
-      .desktop-song-flow { padding: 7px 16px; }
+      .player-container { border-radius: 0; }
+      .now-playing-card { padding: 14px 20px; border-top: 1px solid var(--border); }
+      .desktop-song-flow { padding: 10px 16px; }
+      #prevSongFlow { border-bottom: 1px solid var(--border); }
+      #nextSongFlow { border-top: 1px solid var(--border); }
     }
-    .design-switch {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      padding: 4px;
-      background: var(--panel-bg);
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
-      font-size: 13px;
-    }
-    .design-switch span { margin-right: 8px; }
-    .design-switch button {
-      font: inherit;
-      color: inherit;
-      background: transparent;
-      border: 0;
-      border-radius: 6px;
-      padding: 6px 14px;
-      cursor: pointer;
-    }
-    .design-switch button[aria-pressed="true"] {
-      background: var(--accent-hover);
-      color: white;
-      font-weight: 700;
-    }
-
-/* Layout is independent of the selected theme. */
-html[data-new-design] {
+/* html:root keeps shared controls at the same specificity against member and theme rules. */
+html:root {
   &[data-streamer="ALL"] {
     --accent-primary: var(--all-primary);
     --accent-secondary: var(--all-secondary);
@@ -995,21 +892,17 @@ html[data-new-design] {
   --wash: color-mix(in srgb, var(--accent-primary) 14%, var(--panel-bg));
   --control-text: #525363;
   --delete-text: #a7334d;
-  & :is(.design-switch button, .streamer-btn, .tab-btn, .filter-btn, #broadcastToggle, #libraryToggle):not([hidden]) {
+  & :is(.streamer-btn, .tab-btn, .filter-btn, #broadcastToggle, #libraryToggle):not([hidden]) {
     align-items: center;
     justify-content: center;
     text-align: center;
     line-height: 1.4;
     font-family: 'Noto Sans KR', sans-serif;
   }
-  & :is(.design-switch button, .streamer-btn, .tab-btn, .filter-btn):not([hidden]) {
+  & :is(.streamer-btn, .tab-btn, .filter-btn):not([hidden]) {
     display: inline-flex;
     border-radius: var(--menu-radius);
     transition-property: color, background-color, border-color;
-  }
-  & .design-switch button[aria-pressed="true"] {
-    background: var(--tone);
-    color: var(--panel-bg);
   }
   & .streamer-btn.active, & #panel-player .filter-btn.active, & #statsSongsPanel .filter-btn.active {
     color: var(--tone) !important;
@@ -1017,14 +910,14 @@ html[data-new-design] {
   }
 }
 @media (min-width: 901px) {
-  html[data-new-design][data-theme="light"] {
+  html:root[data-theme="light"] {
     --bg-color: #f6f7fa;
     --text: #22232b;
     --text-muted: #6c6e7b;
     --border: #e7e7ed;
   }
 }
-html[data-new-design][data-theme="dark"] {
+html:root[data-theme="dark"] {
   color-scheme: dark;
   --tone: var(--accent-primary);
   --control-text: var(--text-muted);
@@ -1032,17 +925,16 @@ html[data-new-design][data-theme="dark"] {
 }
 
 #broadcastToggle, #broadcastPanel, #songListHeading { display: none; }
-.fan-notice, html[data-new-design] body > footer { display: none; }
-html[data-new-design] .fan-notice {
+.fan-notice {
   display: block;
   grid-area: 1 / 2;
   color: #c6c9d0;
   font-size: 12px;
 }
 @media (max-width: 900px) {
-  html[data-new-design] .fan-notice { grid-area: 3 / 1 / 4 / -1; font-size: 11px; }
+  .fan-notice { grid-area: 3 / 1 / 4 / -1; font-size: 11px; }
 }
-html[data-new-design] #playlist .song-card {
+html:root #playlist .song-card {
   &:has(.song-date) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -1055,9 +947,8 @@ html[data-new-design] #playlist .song-card {
   & .song-badge, & .song-date { align-self: center; }
 }
 @media (min-width: 901px) {
-  html[data-new-design][data-theme] {
+  html:root[data-theme] {
     --gutter: max(3vw, (100vw - 1560px) / 2);
-
 
     & body > header {
       display: grid;
@@ -1070,6 +961,7 @@ html[data-new-design] #playlist .song-card {
       box-shadow: none;
     }
     & body > header h1 {
+      justify-self: start;
       grid-area: 1 / 1;
       font: 700 16px Arial, sans-serif;
       text-transform: uppercase;
@@ -1078,7 +970,6 @@ html[data-new-design] #playlist .song-card {
       background: none;
       -webkit-text-fill-color: currentColor;
     }
-    & .header-controls { display: contents; }
     & .streamer-nav, & .tab-nav { background: none; border: none; }
     & .theme-toggle-btn { grid-area: 1 / 4; }
     & .tab-nav { grid-area: 1 / 3; display: flex; gap: 20px; }
@@ -1149,7 +1040,6 @@ html[data-new-design] #playlist .song-card {
     & .main-container:has(#panel-player:not([hidden])):has(#broadcastPanel:not([hidden])) {
       grid-template-columns: 20% minmax(0, 43fr) minmax(0, 37fr);
     }
-    & #tab-player :is(.player-section,.playlist-section) { grid-column: auto; }
     & #broadcastPanel, & .player-section-card, & #tab-player .playlist-section {
       padding: 18px;
       border-radius: 18px;
@@ -1214,15 +1104,14 @@ html[data-new-design] #playlist .song-card {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
-    & .player-container { grid-area: 1 / 1 / 2 / -1; border-radius: 12px; }
-    & .now-playing-card { grid-area: 2 / 1 / 3 / -1; border: 0; padding: 4px; }
+    & .player-container { grid-area: 1 / 1 / 2 / -1; }
+    & .now-playing-card { grid-area: 2 / 1 / 3 / -1; padding: 4px; }
     & .now-playing-card::before { display: none; }
     & .now-playing-date { color: var(--tone); font-weight: 600; }
     & .now-playing-title { font-size: clamp(20px, 1.8vw, 27px); letter-spacing: -.04em; }
     & #prevSongFlow, & #nextSongFlow {
       grid-row: 3;
       min-width: 0;
-      border: 0;
       background: var(--wash);
       border-radius: 12px;
       padding: 10px 12px;
@@ -1279,11 +1168,11 @@ html[data-new-design] #playlist .song-card {
 }
 
 /* D-03. The account iframe stays mounted in the original menu. */
-#libraryToggle, #libraryPrompt, .library-pinned { display: none; }
-html[data-new-design] #panel-playlists:not(:has([data-playlist-scope="mine"].active)) #savedPlaylistCreate,
-html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
+#libraryToggle, #libraryPrompt { display: none; }
+html:root #panel-playlists:not(:has([data-playlist-scope="mine"].active)) #savedPlaylistCreate,
+html:root #savedPlaylistCreate:disabled { display: none; }
 @media (min-width: 901px) {
-  html[data-new-design][data-theme] {
+  html:root[data-theme] {
     & body:has(#panel-playlists.library-layout) {
       & #libraryToggle {
         display: inline-flex;
@@ -1326,7 +1215,6 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
         flex: none;
         gap: 10px;
       }
-      & #playlistLibrary > [data-playlist-menu="detail"] { display: none; }
       & #playlistLibrary .saved-playlists-account { margin: 0; }
       & #savedPlaylistsBrowse { display: flex !important; min-height: 180px; }
       & #savedPlaylistsResults { gap: 5px; padding: 2px; }
@@ -1409,9 +1297,29 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
 
 /* D-04. Recap keeps its own cards and inline player. */
 .history-toggle, .history-time { display: none; }
-html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
+@media print {
+  #statsList .history-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  #statsList .history-song { white-space: normal; word-break: normal; overflow-wrap: anywhere; }
+  #statsList .history-song small { display: block; }
+  #statsList .history-meter { display: none; }
+  #statsList .history-time { display: inline; }
+  #statsList .stats-item { background: white; color: black; }
+  #statsList .dates-text, #statsList .date-link { color: inherit; }
+  #statsList .date-link.active-date { color: inherit !important; background: transparent; }
+}
 @media screen {
-  html[data-new-design][data-theme] {
+  html:root[data-theme] {
     @media (max-width: 900px) {
       & #tab-stats {
         --gutter: 3vw;
@@ -1543,7 +1451,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         border-radius: 0;
       }
       & .stats-item { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0; }
-      & .classic-stats-heading, & .dates-text { display: none; }
+      & .dates-text { display: none; }
       & .history-toggle {
         display: grid;
         width: 100%;
@@ -1661,6 +1569,8 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
     <h1>Unofficial</h1>
     <small class="fan-notice">비공식 팬페이지 · 리액트KR 공식 사이트와 무관합니다.</small>
     <div class="header-controls">
+      <button type="button" id="libraryToggle" aria-controls="playlistLibrary"></button>
+      <button type="button" id="broadcastToggle" aria-controls="broadcastPanel" aria-expanded="false">☰　방송 목록 열기</button>
       <button id="themeToggleBtn" class="theme-toggle-btn" title="다크 모드 변경"></button>
       
       <div class="streamer-nav">
@@ -1682,6 +1592,10 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
 
   <div id="tab-player" class="tab-content active">
     <div class="main-container">
+      <aside id="broadcastPanel" aria-label="방송 목록" hidden>
+        <h2>방송 목록</h2>
+        <div class="broadcast-list"></div>
+      </aside>
       <div class="player-section">
         <div class="player-section-card">
           <div id="prevSongFlow" class="desktop-song-flow is-empty" aria-label="지난곡"></div>
@@ -1700,6 +1614,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       </div>
 
       <div id="panel-player" class="playlist-section right-panel-view">
+        <h2 id="songListHeading">노래 목록<small id="songCount"></small><span id="selectedBroadcast"></span></h2>
         <div class="search-filter-box">
           <div class="search-wrapper">
             <input type="text" id="searchInput" class="search-input" placeholder="곡명 · 가수 · 별칭 · 년월일 검색">
@@ -1730,7 +1645,8 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       </div>
 
       <div id="panel-playlists" class="playlist-section right-panel-view" hidden>
-        <div class="saved-playlists-menu">
+        <div id="playlistLibrary" class="saved-playlists-menu">
+          <span id="savedPlaylistDeleteNotice" class="saved-playlists-meta" role="status"></span>
           <div class="saved-playlists-controls saved-playlists-toolbar" data-playlist-menu="browse">
             <div class="saved-playlists-controls" role="group" aria-label="플레이리스트 범위">
               <button type="button" class="filter-btn active" data-playlist-scope="public" aria-pressed="true">공개 목록</button>
@@ -1740,7 +1656,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
           </div>
           <div class="saved-playlists-controls saved-playlists-toolbar" data-playlist-menu="detail">
             <button type="button" id="savedPlaylistsBack" class="filter-btn">← 목록</button>
-            <div class="saved-playlists-controls">
+            <div class="saved-playlists-controls library-actions">
               <button type="button" id="savedPlaylistEdit" class="filter-btn" hidden>편집</button>
               <button type="button" id="savedPlaylistDelete" class="filter-btn" hidden>삭제</button>
             </div>
@@ -1762,10 +1678,11 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
   <p>새 목록은 기본 공개입니다. 비공개로 설정하면 본인만 볼 수 있습니다. 삭제한 목록과 수록곡은 복구할 수 없습니다.</p>
   <p>문의: <a href="mailto:fldorxm.rmrlsrj@gmail.com">fldorxm.rmrlsrj@gmail.com</a></p>
 </details>
+          <div class="library-pinned" hidden><strong></strong></div>
         </div>
         <div id="savedPlaylistsBrowse" class="saved-playlists-view right-panel-view">
           <input id="savedPlaylistsSearch" type="search" class="search-input" aria-label="플레이리스트 검색" placeholder="제목 · 설명 검색">
-          <p class="saved-playlists-meta">최근 수정순</p>
+          <p class="saved-playlists-meta">최근 수정순<span id="savedPlaylistsPublicError" role="status"></span></p>
           <div id="savedPlaylistsResults" class="playlist-scroll"></div>
         </div>
         <div id="savedPlaylistsDetail" class="saved-playlists-view right-panel-view" hidden>
@@ -1814,6 +1731,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
           </div>
           <p id="playlistLeaveStatus" class="saved-playlists-meta" role="alert"></p>
         </dialog>
+        <button type="button" id="libraryPrompt">목록에서 플레이리스트를 선택해 주세요</button>
       </div>
     </div>
   </div>
@@ -1852,7 +1770,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
            <button class="filter-btn stats-sort-btn" data-sort="COUNT_DESC">많이 부른 순</button>
            <button class="filter-btn stats-sort-btn" data-sort="TITLE_LANG">원제목순 (한/일/영)</button>
            <button class="filter-btn stats-sort-btn" data-sort="OLD_ASC">오래 묵은 곡 순</button>
-           <button class="filter-btn stats-sort-btn" data-sort="SHUFFLE">🎲 랜덤</button>
+           <button class="filter-btn stats-sort-btn" data-sort="SHUFFLE">랜덤</button>
          </div>
        </div>
 
@@ -1881,7 +1799,6 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
    </div>
   </div>
 
-  <footer> Unofficial </footer>
   <button id="backToTop" class="back-to-top" title="맨 위로 가기">↑</button>
   <script>
     // =========================================================================
@@ -3302,10 +3219,13 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
     // 🎨 6. UI 제어자 
     // =========================================================================
     class UIController {
+      #statsHistoryRenderers = new WeakMap();
+
       constructor() {
         this.els = {
           themeToggleBtn: document.getElementById('themeToggleBtn'),
           playlist: document.getElementById('playlist'),
+          songCount: document.getElementById('songCount'),
           statsList: document.getElementById('statsList'),
           npDate: document.getElementById('npDate'),
           npTitle: document.getElementById('npTitle'),
@@ -3616,37 +3536,17 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       }
 
       #createStatsCard(item, idx, context) {
-        const { onToggleStatsPlayer } = context;
         const div = document.createElement('div');
         div.className = 'stats-item';
 
-        const addText = (cls, txt) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; div.appendChild(s); };
-        addText('index-text', `${idx + 1}.`); 
-        addText('title-text', item.title); 
-        div.append(' / '); 
-        addText('artist-text', item.artist); 
-        div.append(' / ');
-        addText('count-text', `${item.playCount}회`); 
-        div.append(document.createElement('br'));
-
         const datesSpan = document.createElement('span');
         datesSpan.className = 'dates-text';
-        
-        item.playEvents.forEach((ev, evIdx) => {
-          datesSpan.appendChild(this.createStatsEventLink(ev, div, Utils.formatShortDate(ev.date), onToggleStatsPlayer));
-          if (evIdx < item.playEvents.length - 1) datesSpan.append(' / ');
-        });
-        
-        div.appendChild(datesSpan);
-        // Keep the original anchors, including their video fallback and playback identity.
-        const classic = document.createElement('span');
-        classic.className = 'classic-stats-heading';
-        while (div.firstChild !== datesSpan) classic.append(div.firstChild);
+        datesSpan.id = 'song-history-' + idx;
+
         const toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'history-toggle';
         toggle.setAttribute('aria-expanded', 'false');
-        datesSpan.id = 'song-history-' + idx;
         toggle.setAttribute('aria-controls', datesSpan.id);
         toggle.style.setProperty('--plays', (100 * item.playCount / context.maxPlays) + '%');
         toggle.innerHTML = '<span class="history-number"></span><span class="history-song"><strong></strong><small></small></span><span class="history-meter"></span><b></b>';
@@ -3655,34 +3555,47 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         toggle.querySelector('small').textContent = item.artist;
         toggle.lastElementChild.textContent = item.playCount + '회';
         toggle.title = item.title + ' · ' + item.artist;
-        div.prepend(classic, toggle);
+        div.append(toggle, datesSpan);
 
-        const links = datesSpan.querySelectorAll('a');
-        item.playEvents.forEach((ev, i, events) => {
-          const link = links[i];
-          if (link.nextSibling) {
-            const separator = document.createElement('span');
-            separator.className = 'history-separator';
-            separator.textContent = link.nextSibling.textContent;
-            link.nextSibling.replaceWith(separator);
-          }
-          if (events[i - 1]?.date === ev.date || events[i + 1]?.date === ev.date) {
-            const time = document.createElement('span');
-            time.className = 'history-time';
-            time.textContent = ' · ' + ev.startRaw;
-            link.append(time);
-          }
-          link.addEventListener('click', () => toggle.setAttribute('aria-expanded', 'true'));
-        });
+        let historyPopulated = false;
+        const populateHistory = () => {
+          if (historyPopulated) return;
+          const fragment = document.createDocumentFragment();
+          item.playEvents.forEach((ev, i, events) => {
+            const link = this.createStatsEventLink(ev, div, Utils.formatShortDate(ev.date), context.onToggleStatsPlayer);
+            if (events[i - 1]?.date === ev.date || events[i + 1]?.date === ev.date) {
+              const time = document.createElement('span');
+              time.className = 'history-time';
+              time.textContent = ' · ' + ev.startRaw;
+              link.append(time);
+            }
+            link.addEventListener('click', () => toggle.setAttribute('aria-expanded', 'true'));
+            fragment.append(link);
+            if (i < events.length - 1) {
+              const separator = document.createElement('span');
+              separator.className = 'history-separator';
+              separator.textContent = ' / ';
+              fragment.append(separator);
+            }
+          });
+          datesSpan.append(fragment);
+          historyPopulated = true;
+        };
         toggle.addEventListener('click', () => {
           const open = toggle.getAttribute('aria-expanded') === 'true';
+          if (!open) populateHistory();
           if (open && this.statsPlayerTrigger && datesSpan.contains(this.statsPlayerTrigger)) {
             div.querySelector('.stats-player-close-btn').click();
             toggle.focus({ preventScroll: true });
           }
           toggle.setAttribute('aria-expanded', String(!open));
         });
+        this.#statsHistoryRenderers.set(toggle, populateHistory);
         return div;
+      }
+
+      populateStatsHistory(toggle) {
+        this.#statsHistoryRenderers.get(toggle)?.();
       }
 
       createStatsEventLink(ev, container, label, onToggle) {
@@ -3696,7 +3609,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       }
 
       renderPlaylist(songs, activeSongId, onPlay, showStreamer = false) {
-        if (this.previewSongCount) this.previewSongCount.textContent = songs.length.toLocaleString('ko-KR') + '곡';
+        this.els.songCount.textContent = songs.length.toLocaleString('ko-KR') + '곡';
         this.playlistRenderer.render(songs, { activeSongId, onPlay, showStreamer });
       }
 
@@ -3845,14 +3758,15 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         this.statsPlayback = { box, trigger: dateAnchor };
 
         setTimeout(() => {
+          if (this.statsPlayback?.box !== box) return;
           if (box.closest('#statsSongsPanel') && itemDiv.querySelector('.history-toggle')?.offsetWidth) {
-            if (getComputedStyle(box).position === 'fixed') return;
-            if (box.getBoundingClientRect().bottom > window.innerHeight) {
+            if (getComputedStyle(box).position !== 'fixed' && box.getBoundingClientRect().bottom > window.innerHeight) {
               box.scrollIntoView({ block: 'nearest' });
             }
-            return;
+          } else {
+            // Recap scrolls to the performance that contains its inline player.
+            itemDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
-          if (this.statsPlayback?.box === box) itemDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, CONFIG.SCROLL_DELAY);
       }
 
@@ -3897,11 +3811,14 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       publicPlaylists = [];
       deletedPlaylistIds = new Set();
       publicStatus = '공개 목록을 불러오는 중…';
+      publicLoadFailed = false;
       serverPlaylists = [];
       mineStatus = '';
       pendingLeave = null;
       #suspendedDraft = null;
       #playbackKeys = [];
+      #detailPlaylist = null;
+      #accountSession = 0;
 
       constructor({ onPlay, getSongContextColors, getExploreSongs, onPreview, getSongsByLogId }) {
         this.onPlay = (playlist, index, ...args) => {
@@ -3926,11 +3843,13 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         this.songs = element('savedPlaylistSongs');
         this.playAll = element('savedPlaylistPlayAll');
         this.playShuffle = element('savedPlaylistPlayShuffle');
+        this.publicError = element('savedPlaylistsPublicError');
         this.createButton = element('savedPlaylistCreate');
         this.createButton.disabled = true;
         this.editButton = element('savedPlaylistEdit');
         this.deleteButton = element('savedPlaylistDelete');
         this.deleteStatus = element('savedPlaylistDeleteStatus');
+        this.deleteNotice = element('savedPlaylistDeleteNotice');
         this.editor = element('playlistEditor');
         this.editorDivider = element('playlistEditorDivider');
         this.editorHeading = element('playlistEditorHeading');
@@ -3953,13 +3872,15 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         this.scopeButtons = document.querySelectorAll('[data-playlist-menu="browse"] [data-playlist-scope]');
 
         this.scopeButtons.forEach(button => button.addEventListener('click', () => {
+          const preservePosition = this.scope === 'public' && button.dataset.playlistScope === 'public';
           this.scope = button.dataset.playlistScope;
+          this.deleteNotice.textContent = '';
           this.scopeButtons.forEach(candidate => {
             const selected = candidate === button;
             candidate.classList.toggle('active', selected);
             candidate.setAttribute('aria-pressed', String(selected));
           });
-          this.renderBrowse();
+          this.renderBrowse(preservePosition);
           if (this.scope === 'public') void this.loadPublic();
         }));
         this.search.addEventListener('input', () => this.renderBrowse());
@@ -4044,6 +3965,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
 
       openEditor(playlist = null) {
         if (!this.accountId || (playlist && !playlist.mine)) return;
+        this.deleteNotice.textContent = '';
         this.editingPlaylist = playlist;
         this.createRequest = null;
         this.draftOwner = this.accountId;
@@ -4191,15 +4113,26 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       }
 
       closeEditor() {
+        this.deleteNotice.textContent = '';
         this.editor.hidden = true;
         window.removeEventListener('beforeunload', this.warnBeforeUnload);
-        if (this.openId !== null) {
-          this.detail.hidden = false;
-          this.editButton.focus();
-        } else {
-          this.browse.hidden = false;
-          this.createButton.focus();
-        }
+        if (this.openId !== null) this.detail.hidden = false;
+        else this.browse.hidden = false;
+
+        // The library observer moves the controls when the editor closes.
+        requestAnimationFrame(() => {
+          const active = document.activeElement;
+          const editorToolbar = this.editorHeading.parentElement;
+          const leavingEditor = this.editor.contains(active) || editorToolbar?.contains(active);
+          if (!this.editor.hidden || (active !== document.body && !leavingEditor)) return;
+
+          const target = this.openId !== null ? this.editButton : this.createButton;
+          target.focus();
+          if (document.activeElement === target) return;
+          const toggle = document.getElementById('libraryToggle');
+          toggle?.focus();
+          if (document.activeElement !== toggle && this.openId !== null) this.title.focus();
+        });
       }
 
       async loadPublic(afterWrite = false) {
@@ -4209,7 +4142,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         }
         this.loadingPublic = true;
         this.publicStatus = '공개 목록을 불러오는 중…';
-        if (this.scope === 'public') this.renderBrowse();
+        if (this.scope === 'public') this.renderBrowse(true);
         try {
           const response = await fetch(new URL('/playlist/public', PLAYLIST_AUTH.verifyUrl), {
             signal: AbortSignal.timeout(15000),
@@ -4232,14 +4165,18 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
             };
           });
           this.publicStatus = '';
+          this.publicLoadFailed = false;
         } catch {
-          this.publicStatus = '공개 목록을 불러오지 못했습니다. ‘공개 목록’을 눌러 다시 시도해 주세요.';
+          this.publicLoadFailed = true;
         } finally {
           this.loadingPublic = false;
           if (this.refreshPublicAfterLoad) {
             this.refreshPublicAfterLoad = false;
             void this.loadPublic();
-          } else if (this.scope === 'public') this.renderBrowse();
+          } else if (this.scope === 'public') {
+            this.renderBrowse(true);
+            if (!this.publicLoadFailed) this.#syncPublicDetail();
+          }
         }
       }
 
@@ -4253,6 +4190,9 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       }
 
       setAccount(accountId) {
+        this.#accountSession++;
+        this.deleteNotice.textContent = '';
+        this.deleteStatus.textContent = '';
         this.accountId = accountId;
         this.serverPlaylists = [];
         this.mineStatus = '';
@@ -4280,6 +4220,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       }
 
       clearAccountContent() {
+        this.#detailPlaylist = null;
         if (this.leaveDialog.open) this.leaveDialog.close();
         this.pendingLeave = null;
         this.openId = null;
@@ -4479,7 +4420,39 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         container.append(empty);
       }
 
-      renderBrowse() {
+      #restoreListScroll(list, scrollTop) {
+        list.scrollTop = scrollTop;
+        const row = document.activeElement;
+        if (!list.contains(row)) return;
+
+        const listTop = list.getBoundingClientRect().top + list.clientTop;
+        const listBottom = listTop + list.clientHeight;
+        const top = Math.max(0, listTop);
+        const bottom = Math.min(window.innerHeight, listBottom);
+        const rect = row.getBoundingClientRect();
+        // 먼저 화면과 목록이 겹치는 구간 안에서만 이동한다.
+        if (bottom > top) {
+          if (rect.top < top && rect.bottom < bottom) list.scrollTop += Math.max(rect.top - top, rect.bottom - bottom);
+          else if (rect.bottom > bottom && rect.top > top) list.scrollTop += Math.min(rect.top - top, rect.bottom - bottom);
+        }
+        // 첫 곡·마지막 곡 등 내부 스크롤만으로 보이지 않는 경우에만 바깥쪽을 이동한다.
+        if (listTop < 0 || listBottom > window.innerHeight) {
+          const current = row.getBoundingClientRect();
+          if (current.top < -1 || current.bottom > window.innerHeight + 1) {
+            row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        }
+      }
+
+      renderBrowse(preservePosition = false) {
+        const scrollTop = preservePosition ? this.results.scrollTop : 0;
+        const focusedId = preservePosition ? document.activeElement?.dataset.playlistId : undefined;
+        const showPublicError = this.scope === 'public' && this.publicLoadFailed;
+        const error = showPublicError
+          ? '공개 목록을 불러오지 못했습니다. ‘공개 목록’을 눌러 다시 시도해 주세요.'
+          : '';
+        if (this.publicError.textContent !== error) this.publicError.textContent = error;
+
         const queries = Utils.getSearchQueries(this.search.value);
         const lists = this.scope === 'mine' ? this.serverPlaylists : this.publicPlaylists;
         const matches = lists.filter(playlist => {
@@ -4502,19 +4475,71 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         });
         if (this.scope === 'mine' && !this.accountId) {
           this.showEmpty(this.results, 'Google 로그인 후 내 플레이리스트를 볼 수 있습니다.');
-        } else if (matches.length === 0) {
+        } else if (matches.length === 0 && !showPublicError) {
           const status = this.scope === 'mine' ? this.mineStatus : this.publicStatus;
           this.showEmpty(this.results, status || (this.scope === 'mine' && lists.length === 0
             ? '아직 만든 플레이리스트가 없습니다. 새로 만들어 보세요!'
             : '조건에 맞는 플레이리스트가 없습니다.'));
         }
-        this.results.scrollTop = 0;
+        if (focusedId !== undefined) {
+          const row = this.results.querySelector(`[data-playlist-id="${CSS.escape(focusedId)}"]`);
+          (row || this.search).focus({ preventScroll: true });
+        }
+        this.#restoreListScroll(this.results, scrollTop);
+      }
+
+      #syncPublicDetail() {
+        const previous = this.#detailPlaylist;
+        if (!previous || previous.mine || this.detail.hidden || !this.editor.hidden) return;
+        const next = this.publicPlaylists.find(entry => entry.id === this.openId);
+        if (!next) {
+          this.closeDetail(this.detail.contains(document.activeElement));
+          return;
+        }
+        // 공개 목록의 곡은 같은 노래 DB 객체를 참조한다. 순서와 중복도 함께 비교한다.
+        const sameSongs = previous.songs.length === next.songs.length &&
+          next.songs.every((song, index) => song === previous.songs[index]);
+        const sameMissing = previous.unavailableSongs === next.unavailableSongs;
+        if (sameSongs && sameMissing && previous.title === next.title &&
+            previous.description === next.description && previous.updated === next.updated) return;
+        const focusedPosition = document.activeElement?.dataset.playlistPosition;
+        const focusedKey = this.detailKeys[focusedPosition];
+        this.#setDetailContent(next);
+        if (!sameSongs) this.displayOrder = null;
+        if (!sameSongs || !sameMissing) {
+          const scrollTop = this.songs.scrollTop;
+          this.renderDetailSongs(next);
+          if (focusedKey !== undefined) {
+            const position = this.detailKeys.indexOf(focusedKey);
+            const row = this.songs.querySelector(`[data-playlist-position="${position}"]`);
+            (row || this.title).focus({ preventScroll: true });
+          }
+          this.#restoreListScroll(this.songs, scrollTop);
+        }
       }
 
       openDetail(playlist) {
         this.openId = playlist.id;
-        this.detailKeys = this.#songKeys(playlist.songs);
         this.displayOrder = null;
+        this.#setDetailContent(playlist);
+        const canEdit = this.serverPlaylists.includes(playlist) && playlist.mine && !playlist.serverRecord;
+        this.editButton.hidden = !canEdit;
+        this.editButton.onclick = canEdit ? () => this.openEditor(playlist) : null;
+        this.deleteStatus.textContent = '';
+        this.deleteNotice.textContent = '';
+        this.deleteButton.hidden = !canEdit;
+        this.deleteButton.disabled = this.deleting === true;
+        this.deleteButton.onclick = canEdit ? () => this.deletePlaylist(playlist) : null;
+        this.renderDetailSongs(playlist);
+        this.browse.hidden = true;
+        this.detail.hidden = false;
+        this.songs.scrollTop = 0;
+        this.title.focus();
+      }
+
+      #setDetailContent(playlist) {
+        this.#detailPlaylist = playlist;
+        this.detailKeys = this.#songKeys(playlist.songs);
         this.title.textContent = playlist.title;
         this.description.textContent = playlist.description;
         this.meta.textContent = [
@@ -4544,18 +4569,6 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
           const firstShuffledPlayable = order.find(position => playlist.songs[position].videoId);
           this.onPlay(playlist, firstShuffledPlayable, order);
         };
-        const canEdit = this.serverPlaylists.includes(playlist) && playlist.mine && !playlist.serverRecord;
-        this.editButton.hidden = !canEdit;
-        this.editButton.onclick = canEdit ? () => this.openEditor(playlist) : null;
-        this.deleteStatus.textContent = '';
-        this.deleteButton.hidden = !canEdit;
-        this.deleteButton.disabled = this.deleting === true;
-        this.deleteButton.onclick = canEdit ? () => this.deletePlaylist(playlist) : null;
-        this.renderDetailSongs(playlist);
-        this.browse.hidden = true;
-        this.detail.hidden = false;
-        this.songs.scrollTop = 0;
-        this.title.focus();
       }
 
       renderDetailSongs(playlist) {
@@ -4563,7 +4576,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         const order = this.displayOrder ?? playlist.songs.map((_, position) => position);
         order.forEach((position, displayIndex) => {
           const song = playlist.songs[position];
-          const row = this.createSongRow(song, song.title, () => this.onPlay(playlist, position, this.displayOrder), displayIndex + 1);
+          const row = this.createSongRow(song, song.title, () => this.onPlay(this.#detailPlaylist, position, this.displayOrder), displayIndex + 1);
           row.dataset.playlistPosition = String(position);
           row.disabled = !song.videoId;
           this.songs.append(row);
@@ -4580,22 +4593,22 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         if (this.deleting || !this.accountId || !this.serverPlaylists.includes(playlist) || !playlist.mine) return;
         if (!window.confirm(`‘${playlist.title}’ 플레이리스트\n\n삭제하면 복구할 수 없습니다. 삭제하시겠습니까?`)) return;
         if (!window.confirm('마지막으로 확인합니다. 복구할 수 없습니다. 삭제하시겠습니까?')) return;
-        const owner = this.accountId;
+        const session = this.#accountSession;
         this.deleting = true;
         this.deleteButton.disabled = true;
         this.editButton.disabled = true;
         this.deleteStatus.textContent = '삭제하는 중…';
         try {
           await this.deleteOnServer({ playlist_id: playlist.id, version: playlist.version });
+          if (session !== this.#accountSession) return;
           this.deletedPlaylistIds.add(playlist.id);
-          if (owner !== this.accountId) return;
           this.serverPlaylists = this.serverPlaylists.filter(entry => entry.id !== playlist.id);
           this.publicPlaylists = this.publicPlaylists.filter(entry => entry.id !== playlist.id);
-          this.renderBrowse();
+          this.renderBrowse(true);
           if (this.openId === playlist.id) this.closeDetail();
           if (playlist.published) void this.loadPublic(true);
         } catch (error) {
-          if (owner === this.accountId && this.openId === playlist.id) {
+          if (session === this.#accountSession) {
             const messages = {
               VERSION_CONFLICT: '목록이 변경되었습니다. 새로고침해 최신 목록을 연 뒤 다시 시도해 주세요.',
               UNKNOWN_ACTION: 'Apps Script 배포에 삭제 요청 처리가 연결되어 있지 않습니다. (UNKNOWN_ACTION)',
@@ -4613,7 +4626,10 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
             };
             const message = Object.hasOwn(messages, error.code) ? messages[error.code] : null;
             const status = Number.isInteger(error.status) ? ` (HTTP ${error.status})` : '';
-            this.deleteStatus.textContent = message ?? `삭제 결과를 확인하지 못했습니다${status}. 목록을 새로고침해 확인해 주세요.`;
+            const reason = message ?? `삭제 결과를 확인하지 못했습니다${status}. 목록을 새로고침해 확인해 주세요.`;
+            const notice = `‘${playlist.title}’ 삭제 요청 · ${reason}`;
+            if (this.detail.hidden) this.deleteNotice.textContent = notice;
+            this.deleteStatus.textContent = this.detail.hidden && this.openId !== playlist.id ? '' : notice;
           }
         } finally {
           this.deleting = false;
@@ -4622,13 +4638,21 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         }
       }
 
-      closeDetail() {
+      closeDetail(restoreFocus = true) {
+        this.#detailPlaylist = null;
         const previousRow = this.results.querySelector(`[data-playlist-id="${CSS.escape(this.openId)}"]`);
         this.openId = null;
         this.displayOrder = null;
         this.detail.hidden = true;
+        // 새 목록 편집 중에는 뒤로 돌아갈 상세만 해제한다.
+        if (!this.editor.hidden) return;
         this.browse.hidden = false;
-        (previousRow || this.search).focus();
+        if (restoreFocus) {
+          const target = previousRow || this.search;
+          target.focus();
+          // In the narrow layout the list can still be closed.
+          if (document.activeElement !== target) document.getElementById('libraryToggle')?.focus();
+        }
       }
 
       highlightPlaying(playlistId, index) {
@@ -5307,27 +5331,12 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
     window.addEventListener('DOMContentLoaded', () => App.init());
     (() => {
       const select = document.getElementById('videoSelect');
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.id = 'broadcastToggle';
-      toggle.setAttribute('aria-controls', 'broadcastPanel');
-      document.querySelector('.header-controls').prepend(toggle);
+      const toggle = document.getElementById('broadcastToggle');
+      const panel = document.getElementById('broadcastPanel');
+      const list = panel.querySelector('.broadcast-list');
+      const selected = document.getElementById('selectedBroadcast');
 
-      const panel = document.createElement('aside');
-      panel.id = 'broadcastPanel';
-      panel.setAttribute('aria-label', '방송 목록');
-      panel.innerHTML = '<h2>방송 목록</h2><div class="broadcast-list"></div>';
-      document.querySelector('#tab-player .main-container').prepend(panel);
-      const list = panel.lastElementChild;
-      const heading = document.createElement('h2');
-      heading.id = 'songListHeading';
-      heading.textContent = '노래 목록';
-      const selected = document.createElement('span');
-      const count = document.createElement('small');
-      heading.append(count, selected);
-      App.ui.previewSongCount = count;
-      document.getElementById('panel-player').prepend(heading);
-
+      const broadcastLayout = matchMedia('(min-width: 901px)');
       const narrow = matchMedia('(orientation: portrait), (max-width: 1050px)');
       let wideOpen = true;
       function setOpen(open) {
@@ -5362,6 +5371,10 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         }
       }
       function populate() {
+        if (!broadcastLayout.matches) {
+          highlight();
+          return;
+        }
         const fragment = document.createDocumentFragment();
         for (const option of select.options) {
           const button = document.createElement('button');
@@ -5395,6 +5408,10 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         list.scrollTop = 0;
         highlight();
       }
+      broadcastLayout.addEventListener('change', () => {
+        if (broadcastLayout.matches) populate();
+        else list.replaceChildren();
+      });
       new MutationObserver(populate).observe(select, { childList: true });
       select.addEventListener('change', highlight);
       populate();
@@ -5402,28 +5419,15 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
     (() => {
       const view = App.savedPlaylists;
       const panel = document.getElementById('panel-playlists');
-      const menu = panel.querySelector('.saved-playlists-menu');
+      const menu = document.getElementById('playlistLibrary');
       const originalActions = menu.querySelector('[data-playlist-menu="detail"]');
-      const actions = view.editButton.parentElement;
+      const actions = originalActions.querySelector('.library-actions');
       const desktop = matchMedia('(min-width: 901px)');
       const narrow = matchMedia('(orientation: portrait), (max-width: 1050px)');
-      const root = document.documentElement;
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.id = 'libraryToggle';
-      menu.id = 'playlistLibrary';
-      toggle.setAttribute('aria-controls', menu.id);
-      document.querySelector('.header-controls').prepend(toggle);
-      const prompt = document.createElement('button');
-      prompt.type = 'button';
-      prompt.id = 'libraryPrompt';
-      prompt.textContent = '목록에서 플레이리스트를 선택해 주세요';
-      panel.append(prompt);
-      const pinned = document.createElement('div');
-      pinned.className = 'library-pinned';
-      const pinnedTitle = document.createElement('strong');
-      pinned.append(pinnedTitle);
-      menu.append(pinned);
+      const toggle = document.getElementById('libraryToggle');
+      const prompt = document.getElementById('libraryPrompt');
+      const pinned = menu.querySelector('.library-pinned');
+      const pinnedTitle = pinned.querySelector('strong');
       let wideOpen = true;
       let overlayOpen = false;
       let active = false;
@@ -5432,6 +5436,8 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         if (narrow.matches) overlayOpen = open;
         else wideOpen = open;
         panel.classList.toggle('library-open', open);
+        const noticeHost = panel.classList.contains('library-layout') && !open ? prompt : menu;
+        if (view.deleteNotice.parentElement !== noticeHost) noticeHost.prepend(view.deleteNotice);
         toggle.setAttribute('aria-expanded', String(open));
         toggle.textContent = open ? '☰　목록 접기' : '☰　목록 열기';
       }
@@ -5447,19 +5453,19 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         }
       });
       view.scopeButtons.forEach(button => button.addEventListener('click', () => {
-        if (active && !view.detail.hidden) view.closeDetail();
+        if (active && !view.detail.hidden) view.closeDetail(false);
       }, true));
       view.results.addEventListener('click', event => {
         if (active && narrow.matches && event.target.closest('[data-playlist-id]')) expand(false);
       });
 
       function sync() {
-        active = desktop.matches && root.hasAttribute('data-new-design') && !panel.hidden;
+        active = desktop.matches && !panel.hidden;
         const browsing = active && view.editor.hidden;
         panel.classList.toggle('library-layout', browsing);
         if (browsing && view.browse.parentElement !== menu) menu.append(view.browse);
         if (!browsing && view.browse.parentElement === menu) panel.insertBefore(view.browse, view.detail);
-        if (!active || !view.editor.hidden) overlayOpen = false;
+        if (!browsing) overlayOpen = false;
         expand(narrow.matches ? overlayOpen : wideOpen);
 
         // Reuse the actual owner controls and their version-checked handlers.
@@ -5481,9 +5487,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
           if (actions.parentElement !== pinned) pinned.append(actions);
         } else if (actions.parentElement !== originalActions) originalActions.append(actions);
       }
-      actions.classList.add('library-actions');
       const observer = new MutationObserver(sync);
-      observer.observe(root, { attributes: true, attributeFilter: ['data-new-design'] });
       for (const node of [panel, view.detail, view.editor, view.editButton]) {
         observer.observe(node, { attributes: true, attributeFilter: ['hidden'] });
       }
@@ -5495,11 +5499,6 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
     })();
     (() => {
       const panel = document.getElementById('statsSongsPanel');
-      const shuffle = panel.querySelector('.stats-sort-btn[data-sort="SHUFFLE"]');
-      const dice = document.createElement('span');
-      dice.className = 'stats-dice';
-      dice.textContent = '🎲 ';
-      shuffle.replaceChildren(dice, '랜덤');
       // Rewrapping filters and earlier histories can shift a deep selection.
       panel.addEventListener('click', event => {
         const link = event.target.closest('.date-link') ||
@@ -5525,9 +5524,12 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       }
       window.addEventListener('scroll', alignPlayer, { passive: true });
       window.addEventListener('resize', alignPlayer);
+      window.addEventListener('beforeprint', () => {
+        panel.querySelectorAll('.history-toggle').forEach(toggle => App.ui.populateStatsHistory(toggle));
+      });
       const observer = new MutationObserver(alignPlayer);
       observer.observe(panel, { childList: true, subtree: true });
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-new-design'] });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     })();
   </script>
 </body>
