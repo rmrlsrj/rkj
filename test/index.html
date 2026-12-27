@@ -1847,6 +1847,56 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       createSearchText: (values) => Utils.normalizeSearchText(values.filter(Boolean).join(' ')),
       getSearchQueries: (val) => { const n = Utils.normalizeSearchText(val).trim(); return n ? n.split(/\s+/) : []; },
       matchesSearch: (text, queries) => { const n = Utils.normalizeSearchText(text); return queries.every(q => n.includes(q)); },
+      parseSearchKeywords: value => {
+        if (!value) return [];
+        const keywords = [];
+        for (const group of Utils.normalizeSearchText(value).split('|')) {
+          // Only matched parentheses protect commas, even in malformed input.
+          const stack = [], paired = new Set();
+          for (let i = 0; i < group.length; i++) {
+            if (group[i] === '(') stack.push(i);
+            if (group[i] === ')' && stack.length) {
+              paired.add(stack.pop());
+              paired.add(i);
+            }
+          }
+          let depth = 0, start = 0;
+          for (let i = 0; i <= group.length; i++) {
+            if (paired.has(i)) depth += group[i] === '(' ? 1 : -1;
+            if (i === group.length || (!depth && group[i] === ',')) {
+              const text = group.slice(start, i).trim();
+              if (text) keywords.push({ text, compact: text.replace(/\s+/g, '') });
+              start = i + 1;
+            }
+          }
+        }
+        return keywords;
+      },
+      matchesSongSearch: (text, queries, keywords) => {
+        if (!queries.length) return true;
+        if (!keywords?.length) return Utils.matchesSearch(text, queries);
+        const normal = Utils.normalizeSearchText(text);
+        // A suffix can match by one partial token or a whole keyword spanning adjacent tokens.
+        const matches = Array(queries.length + 1).fill(false);
+        matches[queries.length] = true;
+        for (let i = queries.length - 1; i >= 0; i--) {
+          const q = queries[i];
+          if (matches[i + 1] && (normal.includes(q) || keywords.some(k => k.text.includes(q)))) {
+            matches[i] = true;
+            continue;
+          }
+          let joined = '';
+          for (let j = i; j < queries.length; j++) {
+            joined += queries[j];
+            if (!keywords.some(k => k.compact.startsWith(joined))) break;
+            if (matches[j + 1] && keywords.some(k => k.compact === joined)) {
+              matches[i] = true;
+              break;
+            }
+          }
+        }
+        return matches[0];
+      },
       getTitleLangCategory: (str) => {
         if (!str) return 4;
         const firstChar = str.trim().charAt(0);
@@ -2604,7 +2654,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         const videoTitle = video.video_title || '';
         const searchText = Utils.createSearchText([
           title, song.title_original, song.title_ko_reading, song.title_ko_translation,
-          artist, song.artist_original, song.artist_ko, song.search_keywords,
+          artist, song.artist_original, song.artist_ko,
           song.source_work, date, videoTitle, log.perf_note, log.log_id, log.song_id
         ]);
         const actualStreamers = (log.singer_id || video.streamer_id || '').split(',').map(s => s.trim());
@@ -2618,7 +2668,8 @@ html:root #savedPlaylistCreate:disabled { display: none; }
           recapArtistKo: String(song.artist_ko ?? '').trim(),
           recapHasStart: String(log.start_time ?? '').trim() !== '',
           rawVideoId: log.video_id, videoTitle, videoStreamers: video.streamer_id,
-          videoId: video.youtube_video_id, streamers: actualStreamers, searchText
+          videoId: video.youtube_video_id, streamers: actualStreamers, searchText,
+          searchKeywords: Utils.parseSearchKeywords(song.search_keywords)
         };
       }
 
@@ -2722,7 +2773,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
             songMap.set(song.songId, { 
               songId: song.songId, title: song.title, artist: song.artist, 
               lang: song.lang, sourceType: song.sourceType,
-              playEvents: []
+              searchKeywords: song.searchKeywords, playEvents: []
             });
           }
           const entry = songMap.get(song.songId);
@@ -2826,7 +2877,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         let list = this.getMainSongs().filter(song => {
           if (videoId !== 'ALL' && song.rawVideoId !== videoId) return false;
           if (lang !== 'ALL' && !Utils.matchCategoryFilter(song, lang)) return false;
-          if (queries.length > 0 && !Utils.matchesSearch(song.searchText, queries)) return false;
+          if (!Utils.matchesSongSearch(song.searchText, queries, song.searchKeywords)) return false;
           return true;
         });
 
@@ -2863,7 +2914,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
           }
           if (queries.length > 0) {
             const text = videoId === 'ALL' ? item.searchText : this.#statsSearchText(events);
-            if (!Utils.matchesSearch(text, queries)) return acc;
+            if (!Utils.matchesSongSearch(text, queries, item.searchKeywords)) return acc;
           }
           acc.push(videoId === 'ALL' ? item : {
             ...item, playCount: events.length, playEvents: events,
@@ -4001,7 +4052,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         const queries = Utils.getSearchQueries(this.editorSearch.value);
         const video = this.editorVideo.value;
         this.exploreMatches = this.exploreSongs.filter(song =>
-          song.videoId && (!video || song.rawVideoId === video) && Utils.matchesSearch(song.searchText, queries)
+          song.videoId && (!video || song.rawVideoId === video) && Utils.matchesSongSearch(song.searchText, queries, song.searchKeywords)
         ).reverse();
         this.editorResults.replaceChildren();
         this.renderExplorePage(0);
