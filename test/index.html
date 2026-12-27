@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light" data-streamer="kira">
+<html data-new-design lang="ko" data-theme="light" data-streamer="kira">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -976,6 +976,12 @@
 
 /* Layout is independent of the selected theme. */
 html[data-new-design] {
+  &[data-streamer="ALL"] {
+    --accent-primary: var(--all-primary);
+    --accent-secondary: var(--all-secondary);
+    --accent-hover: var(--all-hover);
+    --accent-light: var(--all-light);
+  }
   --menu-radius: 5px;
   --tone: color-mix(in srgb, var(--accent-primary) 62%, #211c36);
   --wash: color-mix(in srgb, var(--accent-primary) 14%, var(--panel-bg));
@@ -1101,7 +1107,7 @@ html[data-new-design] #playlist .song-card {
       flex: none;
       background: var(--dot);
     }
-    & [data-streamer-target="ALL"] { --dot: #df7751; }
+    & [data-streamer-target="ALL"] { --dot: var(--all-hover); }
     & [data-streamer-target="kira"] { --dot: #9382cb; }
     & [data-streamer-target="tenten"] { --dot: #ee9896; }
     & [data-streamer-target="nao"] { --dot: #eab874; }
@@ -1418,6 +1424,21 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       color: var(--tone);
       box-shadow: 0 1px 5px #27233a18;
     }
+    & .recap-artist-songs {
+      margin: 6px 0 0;
+      padding: 0;
+      gap: 0;
+      border: 0;
+      background: transparent;
+      & > li {
+        padding: 8px 12px;
+        border-radius: 8px;
+        gap: 4px 14px;
+        overflow-wrap: anywhere;
+      }
+      & > li:nth-child(odd) { background: var(--wash); }
+      & .recap-value { white-space: nowrap; }
+    }
     & #statsSongsPanel {
       --player-width: min(43vw, 715px);
       overflow-anchor: none;
@@ -1479,7 +1500,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       & .filter-btn:is(.active,:hover) { background: var(--wash); color: var(--tone); font-weight: 700; }
       & .stats-summary, & .stats-list {
         width: min(100%, 820px);
-        justify-self: center;
+        justify-self: start;
       }
       & .stats-summary {
         border: 0;
@@ -1588,10 +1609,10 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         & .stats-player-box { padding: 8px; }
       }
       @media (orientation: landscape) and (min-width: 1051px) {
-        &:has(.stats-player-box) { padding-left: calc(var(--player-width) + 18px); }
+        &:has(.stats-player-box) { padding-right: calc(var(--player-width) + 18px); }
         & .stats-player-box {
           position: fixed;
-          left: var(--gutter);
+          right: var(--gutter);
           top: var(--history-top, 12px);
           width: var(--player-width);
           max-height: calc(100vh - var(--history-top, 12px) - 12px);
@@ -1617,11 +1638,12 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
   
   <div class="design-switch" role="group" aria-label="테스트 디자인">
     <span>디자인 비교</span>
-    <button type="button" id="classicDesign" aria-pressed="true">기존안</button>
-    <button type="button" id="newDesign" aria-pressed="false">신규안</button>
+    <button type="button" id="classicDesign" aria-pressed="false">기존안</button>
+    <button type="button" id="newDesign" aria-pressed="true">신규안</button>
   </div>
   <header>
     <h1>Unofficial</h1>
+    <small class="fan-notice">비공식 팬페이지 · 리액트KR 공식 사이트와 무관합니다.</small>
     <div class="header-controls">
       <button id="themeToggleBtn" class="theme-toggle-btn" title="다크 모드 변경"></button>
       
@@ -5256,10 +5278,6 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
     (() => {
       const classic = document.getElementById('classicDesign');
       const modern = document.getElementById('newDesign');
-      const notice = document.createElement('small');
-      notice.className = 'fan-notice';
-      notice.textContent = '비공식 팬페이지 · 리액트KR 공식 사이트와 무관합니다.';
-      document.querySelector('body > header h1').after(notice);
       function selectDesign(enabled) {
         document.documentElement.toggleAttribute('data-new-design', enabled);
         classic.setAttribute('aria-pressed', String(!enabled));
