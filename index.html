@@ -1187,11 +1187,18 @@ html[data-new-design] #playlist .song-card {
       text-overflow: ellipsis;
       cursor: pointer;
     }
-    & #broadcastPanel button[data-streamer] {
+    & #broadcastPanel button[data-streamer],
+    & #panel-playlists :is(#savedPlaylistsResults, #savedPlaylistSongs) button.saved-playlists-row {
       --wash: color-mix(in srgb, var(--accent-primary) 14%, var(--panel-bg));
       --tone: color-mix(in srgb, var(--accent-primary) 62%, #211c36);
     }
-    &[data-theme="dark"] #broadcastPanel button[data-streamer] { --tone: var(--accent-primary); }
+    & #panel-playlists :is(#savedPlaylistsResults, #savedPlaylistSongs) button.saved-playlists-row {
+      --accent-primary: var(--song-primary, var(--all-primary));
+    }
+    &[data-theme="dark"] #broadcastPanel button[data-streamer],
+    &[data-theme="dark"] #panel-playlists :is(#savedPlaylistsResults, #savedPlaylistSongs) button.saved-playlists-row {
+      --tone: var(--accent-primary);
+    }
     & #broadcastPanel small { display: block; color: var(--text-muted); margin-top: 3px; white-space: normal; word-break: keep-all; }
     & #broadcastPanel button[aria-pressed="true"] { font-weight: 700; }
     & .player-section-card {
@@ -1350,7 +1357,7 @@ html[data-new-design] #savedPlaylistCreate:disabled { display: none; }
       & .library-selected + .library-actions {
         margin-top: -5px;
         padding: 0 10px 10px;
-        background: var(--wash);
+        background: color-mix(in srgb, var(--selected-primary, var(--all-primary)) 14%, var(--panel-bg));
         border-radius: 0 0 12px 12px;
       }
       & .library-actions .filter-btn { background: var(--panel-bg); }
@@ -4444,17 +4451,8 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
       }
 
       getPlaylistCardColors(playlist) {
-        const counts = new Map();
-        const total = playlist.songs.length + (playlist.unavailableSongs ?? 0);
-        for (const song of playlist.songs) {
-          const singers = [...new Set((song.streamers ?? []).filter(Boolean))];
-          // A collaboration contributes to the total, but not to a solo streamer's count.
-          if (singers.length !== 1) continue;
-          const singer = singers[0];
-          counts.set(singer, (counts.get(singer) ?? 0) + 1);
-        }
-        const dominant = [...counts].find(([, count]) => count * 10 >= total * 7);
-        return this.getSongContextColors({ streamers: dominant ? [dominant[0]] : [] });
+        const streamers = playlist.songs.flatMap(song => song.streamers ?? []);
+        return this.getSongContextColors({ streamers });
       }
 
       showEmpty(container, message) {
@@ -5459,6 +5457,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         pinned.hidden = !editable || !!selected;
         pinnedTitle.textContent = pinned.hidden ? '' : view.title.textContent;
         if (editable && selected) {
+          actions.style.setProperty('--selected-primary', selected.style.getPropertyValue('--song-primary'));
           if (selected.nextElementSibling !== actions) selected.after(actions);
         } else if (editable) {
           // A search or a rename can filter the open card out of the results.
