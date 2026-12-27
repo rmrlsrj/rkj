@@ -329,6 +329,14 @@
       border-color: var(--song-primary, var(--accent-primary));
       background: var(--song-light, var(--accent-light));
     }
+    #savedPlaylistSongs .saved-playlists-song-row > strong {
+      display: flex;
+      gap: 0.25em;
+      align-items: baseline;
+      min-width: 0;
+    }
+    #savedPlaylistSongs .saved-playlists-song-row > strong > span:first-child { flex: none; }
+    #savedPlaylistSongs .saved-playlists-song-row > strong > span:last-child { min-width: 0; }
     .saved-playlists-song-row[aria-current="true"] > strong::before {
       content: '▶ ';
       color: var(--song-primary);
@@ -4427,12 +4435,20 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         this.openDetail(playlist);
       }
 
-      createRow(title, meta, onClick) {
+      createRow(title, meta, onClick, trackNumber) {
         const row = document.createElement(onClick ? 'button' : 'div');
         if (onClick) row.type = 'button';
         row.className = 'saved-playlists-row';
         const name = document.createElement('strong');
-        name.textContent = title;
+        if (trackNumber) {
+          const number = document.createElement('span');
+          number.textContent = `${trackNumber}. `;
+          const trackTitle = document.createElement('span');
+          trackTitle.textContent = title;
+          name.append(number, trackTitle);
+        } else {
+          name.textContent = title;
+        }
         const details = document.createElement('span');
         details.className = 'saved-playlists-meta';
         details.textContent = meta;
@@ -4441,9 +4457,9 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         return row;
       }
 
-      createSongRow(song, title, onClick) {
+      createSongRow(song, title, onClick, trackNumber) {
         const meta = [song.artist, song.streamers.join(', '), song.date].filter(Boolean).join(' · ');
-        const row = this.createRow(title, meta, onClick);
+        const row = this.createRow(title, meta, onClick, trackNumber);
         row.classList.add('saved-playlists-song-row');
         const colors = this.getSongContextColors(song);
         row.style.setProperty('--song-primary', colors.primary);
@@ -4547,7 +4563,7 @@ html[data-new-design] #statsSongsPanel .stats-dice { display: none; }
         const order = this.displayOrder ?? playlist.songs.map((_, position) => position);
         order.forEach((position, displayIndex) => {
           const song = playlist.songs[position];
-          const row = this.createSongRow(song, `${displayIndex + 1}. ${song.title}`, () => this.onPlay(playlist, position, this.displayOrder));
+          const row = this.createSongRow(song, song.title, () => this.onPlay(playlist, position, this.displayOrder), displayIndex + 1);
           row.dataset.playlistPosition = String(position);
           row.disabled = !song.videoId;
           this.songs.append(row);
