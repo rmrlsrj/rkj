@@ -948,14 +948,14 @@ html:root[data-theme="dark"] {
 .main-search-row { display: contents; }
 #mobileSongCount, #mainSortToggle { display: none; }
 @media (max-width: 699px), (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
-  .main-container:has(#panel-player:not([hidden])) {
+  .main-container:has(#panel-player:not([hidden]), #panel-playlists:not([hidden]) > #savedPlaylistsBrowse:not([hidden])) {
     padding: 10px;
     gap: 10px;
     & .now-playing-card { padding: 9px 14px; }
     & .player-container { margin-inline: auto; }
   }
   @media (orientation: portrait) {
-    .main-container:has(#panel-player:not([hidden])) .player-container {
+    .main-container:has(#panel-player:not([hidden]), #panel-playlists:not([hidden]) > #savedPlaylistsBrowse:not([hidden])) .player-container {
       width: calc(100% - 20px);
       height: auto;
       padding-bottom: 0;
@@ -1275,10 +1275,22 @@ html:root #playlist .song-card {
 /* D-03. The account iframe stays mounted in the original menu. */
 #libraryToggle, #libraryPrompt { display: none; }
 @media (max-width: 900px) {
-  #panel-playlists:has(> #savedPlaylistsDetail:not([hidden])) {
+  #panel-playlists:has(> :is(#savedPlaylistsDetail, #savedPlaylistsBrowse):not([hidden])) {
     padding: 10px;
     gap: 6px;
     & #playlistLibrary { row-gap: 4px; }
+    & [data-playlist-menu="browse"] [role="group"] { gap: 3px; }
+    & [data-playlist-scope] { padding-inline: 6px; min-height: 34px; white-space: nowrap; }
+    & #savedPlaylistsBrowse:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 6px 10px;
+      & > .saved-playlists-meta { align-self: center; }
+      & #savedPlaylistsSearch { min-width: 0; }
+      & #savedPlaylistsResults { grid-column: 1 / -1; }
+      &:has(#savedPlaylistsPublicError:not(:empty)) { display: flex; }
+    }
     & #savedPlaylistsDetail { gap: 6px; }
     & .saved-playlists-detail-header { padding: 0 0 6px; gap: 3px; min-width: 0; }
     & .saved-playlists-title-row { gap: 5px 8px; }
