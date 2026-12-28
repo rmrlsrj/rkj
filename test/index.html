@@ -258,6 +258,7 @@
     }
     .saved-playlists-detail-header { display: grid; gap: 5px; padding: 2px 0 10px; border-bottom: 1px solid var(--border); }
     .saved-playlists-detail-header .saved-playlists-heading { font-size: 1.15rem; }
+    #savedPlaylistDescription { max-height: 5lh; overflow-y: auto; }
     .saved-playlists-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .saved-playlists-title-row .saved-playlists-heading { flex: 1 1 180px; min-width: 0; }
     .saved-playlists-title-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -934,6 +935,107 @@ html:root[data-theme="dark"] {
 @media (max-width: 900px) {
   .fan-notice { grid-area: 3 / 1 / 4 / -1; font-size: 11px; }
 }
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 1050px) {
+  /* Leave room for the three header rows and the player gutter. */
+  .player-container {
+    width: min(100%, max(240px, (100dvh - 168px) * 16 / 9));
+    height: auto;
+    padding-bottom: 0;
+    aspect-ratio: 16 / 9;
+    margin-inline: auto;
+  }
+}
+.main-search-row { display: contents; }
+#mobileSongCount, #mainSortToggle { display: none; }
+@media (max-width: 699px), (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
+  .main-container:has(#panel-player:not([hidden])) {
+    padding: 10px;
+    gap: 10px;
+    & .now-playing-card { padding: 9px 14px; }
+    & .player-container { margin-inline: auto; }
+  }
+  @media (orientation: portrait) {
+    .main-container:has(#panel-player:not([hidden])) .player-container {
+      width: calc(100% - 20px);
+      height: auto;
+      padding-bottom: 0;
+      aspect-ratio: 16 / 9;
+    }
+  }
+  #panel-player {
+    padding: 10px;
+    & .search-filter-box { gap: 7px; margin-bottom: 8px; }
+    & .main-search-row { display: flex; align-items: center; gap: 8px; }
+    & .search-wrapper { min-width: 0; }
+    & #searchInput { padding-left: 10px; }
+    & #searchInput:placeholder-shown { padding-right: 6px; }
+    @media (max-width: 359px) {
+      & #searchInput::placeholder { font-size: 13px; word-spacing: -2px; }
+    }
+    & #mobileSongCount, & #mainSortToggle {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      color: var(--tone);
+      background: var(--wash);
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+    & .filter-groups { position: relative; flex-wrap: nowrap; gap: 6px; }
+    & .filter-group:first-child {
+      flex: 1;
+      max-width: 280px;
+      padding: 0;
+      border: 0;
+      gap: 0;
+    }
+    & .main-lang-btn {
+      flex: 1;
+      min-height: 40px;
+      padding: 0;
+      white-space: nowrap;
+    }
+    html:root & .main-lang-btn.active {
+      background: transparent !important;
+      text-decoration: underline 3px;
+      text-underline-offset: 7px;
+    }
+    & #mainSortToggle {
+      margin-left: auto;
+      justify-content: center;
+      min-height: 38px;
+      gap: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    & #mainSortToggle::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    & #mainSortToggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    & #mainSortOptions {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      z-index: 3;
+      width: 132px;
+      padding: 5px;
+      background: var(--panel-bg);
+      box-shadow: 0 6px 20px #211c3626;
+    }
+    & #mainSortToggle[aria-expanded="true"] + #mainSortOptions { display: grid; }
+    & .main-sort-btn { min-height: 40px; }
+    & #playlist { gap: 6px; }
+    & #playlist .song-card { padding: 9px 10px; }
+  }
+}
 html:root #playlist .song-card {
   &:has(.song-date) {
     display: grid;
@@ -944,6 +1046,9 @@ html:root #playlist .song-card {
   & > div:first-child:has(.song-date), & .song-info-sub { display: contents; }
   & .song-info-main { grid-column: 1 / -1; min-width: 0; }
   & .song-info-sub-viewport { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 900px) and (hover: none) {
+    & .song-info-sub-viewport { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  }
   & .song-badge, & .song-date { align-self: center; }
 }
 @media (min-width: 901px) {
@@ -1480,6 +1585,10 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       & .history-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
       & .history-number { color: var(--text-muted); font-size: 12px; text-align: center; }
       & .history-song :is(strong,small) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      & .history-toggle[aria-expanded="true"] .history-song :is(strong,small) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
       & .history-song strong { font-size: 16px; letter-spacing: -.03em; }
       & .history-song small { color: var(--text-muted); font-size: 13px; }
       & .history-meter { height: 7px; border-radius: 5px; background: var(--border); }
@@ -1616,9 +1725,12 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       <div id="panel-player" class="playlist-section right-panel-view">
         <h2 id="songListHeading">노래 목록<small id="songCount"></small><span id="selectedBroadcast"></span></h2>
         <div class="search-filter-box">
-          <div class="search-wrapper">
-            <input type="text" id="searchInput" class="search-input" placeholder="곡명 · 가수 · 별칭 · 년월일 검색">
-            <button id="searchClearBtn" class="search-clear-btn">✕</button>
+          <div class="main-search-row">
+            <div class="search-wrapper">
+              <input type="text" id="searchInput" class="search-input" placeholder="곡명 · 가수 · 별칭 · 년월일 검색">
+              <button id="searchClearBtn" class="search-clear-btn">✕</button>
+            </div>
+            <small id="mobileSongCount"></small>
           </div>
 
           <select id="videoSelect" class="video-select">
@@ -1633,11 +1745,12 @@ html:root #savedPlaylistCreate:disabled { display: none; }
               <button class="filter-btn main-lang-btn" data-lang="EN">양식</button>
               <button class="filter-btn main-lang-btn" data-lang="BUNSIK">분식</button>
             </div>
-            <div class="filter-group">
+            <button type="button" id="mainSortToggle" aria-controls="mainSortOptions" aria-expanded="false" aria-label="정렬 기준 날짜순">날짜순</button>
+            <div class="filter-group" id="mainSortOptions">
               <button class="filter-btn main-sort-btn" data-sort="DATE_DESC">최신순</button>
               <button class="filter-btn main-sort-btn active" data-sort="DATE_ASC">날짜순</button>
               <button class="filter-btn main-sort-btn" data-sort="TITLE_ASC">가나다순</button>
-              <button class="filter-btn main-sort-btn" data-sort="SHUFFLE">🎲 랜덤</button>
+              <button class="filter-btn main-sort-btn" data-sort="SHUFFLE">랜덤</button>
             </div>
           </div>
         </div>
@@ -3271,6 +3384,8 @@ html:root #savedPlaylistCreate:disabled { display: none; }
           themeToggleBtn: document.getElementById('themeToggleBtn'),
           playlist: document.getElementById('playlist'),
           songCount: document.getElementById('songCount'),
+          mobileSongCount: document.getElementById('mobileSongCount'),
+          mainSortToggle: document.getElementById('mainSortToggle'),
           statsList: document.getElementById('statsList'),
           npDate: document.getElementById('npDate'),
           npTitle: document.getElementById('npTitle'),
@@ -3655,6 +3770,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
 
       renderPlaylist(songs, activeSongId, onPlay, showStreamer = false) {
         this.els.songCount.textContent = songs.length.toLocaleString('ko-KR') + '곡';
+        this.els.mobileSongCount.textContent = this.els.songCount.textContent;
         this.playlistRenderer.render(songs, { activeSongId, onPlay, showStreamer });
       }
 
@@ -3821,9 +3937,44 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       }
 
       updateMainSortBtns(sort) {
+        const toggle = this.els.mainSortToggle;
         document.querySelectorAll('.main-sort-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.sort === sort);
+          const active = b.dataset.sort === sort;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+          if (active) {
+            toggle.textContent = b.textContent;
+            toggle.setAttribute('aria-label', '정렬 기준 ' + b.textContent);
+          }
         });
+      }
+
+      bindMainSortToggle() {
+        const toggle = this.els.mainSortToggle;
+        const options = document.getElementById('mainSortOptions');
+        const close = (restore = false) => {
+          if (toggle.getAttribute('aria-expanded') !== 'true') return;
+          toggle.setAttribute('aria-expanded', 'false');
+          if (restore) toggle.focus({ preventScroll: true });
+        };
+        toggle.addEventListener('click', () => {
+          const opening = toggle.getAttribute('aria-expanded') !== 'true';
+          toggle.setAttribute('aria-expanded', String(opening));
+          if (opening) options.scrollIntoView({ block: 'nearest' });
+        });
+        options.addEventListener('click', e => {
+          if (e.target.closest('.main-sort-btn')) close(true);
+        });
+        const dismiss = e => {
+          if (!toggle.contains(e.target) && !options.contains(e.target)) close();
+        };
+        document.addEventListener('pointerdown', dismiss);
+        document.addEventListener('focusin', dismiss);
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') close(true);
+        });
+        window.matchMedia('(max-width: 900px)').addEventListener('change', () => close());
+        window.matchMedia('(max-width: 699px)').addEventListener('change', () => close());
       }
 
       updateMainLangBtns(lang) {
@@ -4576,6 +4727,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         this.renderDetailSongs(playlist);
         this.browse.hidden = true;
         this.detail.hidden = false;
+        this.description.scrollTop = 0;
         this.songs.scrollTop = 0;
         this.title.focus();
       }
@@ -5002,7 +5154,8 @@ html:root #savedPlaylistCreate:disabled { display: none; }
             } else {
               filterObj[filterKey] = val;
             }
-            this.ui.updateFilterBtns(e.currentTarget);
+            if (isMain) this.ui.updateMainSortBtns(val);
+            else this.ui.updateFilterBtns(e.currentTarget);
             renderFn.call(this);
           });
         });
@@ -5034,6 +5187,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
           });
         });
         this.#setupFilters('.main-sort-btn', 'sort', this.data.mainFilters, this.renderPlaylist, true, true);
+        this.ui.bindMainSortToggle();
 
         this.#setupSearch(this.ui.els.statsSearchInput, this.ui.els.statsClearBtn, this.data.statsFilters, this.renderStatistics, 'statsSearchDebounceTimer');
         this.ui.els.statsVideoSelect.addEventListener('change', (e) => { this.data.statsFilters.videoId = e.target.value; this.renderStatistics(); });
