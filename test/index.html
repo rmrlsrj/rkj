@@ -1274,6 +1274,18 @@ html:root #playlist .song-card {
 
 /* D-03. The account iframe stays mounted in the original menu. */
 #libraryToggle, #libraryPrompt { display: none; }
+@media (max-width: 900px) {
+  #panel-playlists:has(> #savedPlaylistsDetail:not([hidden])) {
+    padding: 10px;
+    gap: 6px;
+    & #playlistLibrary { row-gap: 4px; }
+    & #savedPlaylistsDetail { gap: 6px; }
+    & .saved-playlists-detail-header { padding: 0 0 6px; gap: 3px; min-width: 0; }
+    & .saved-playlists-title-row { gap: 5px 8px; }
+    & #savedPlaylistTitle { flex: 1 1 auto; }
+    & .saved-playlists-title-actions { flex-shrink: 0; max-width: 100%; }
+  }
+}
 html:root #panel-playlists:not(:has([data-playlist-scope="mine"].active)) #savedPlaylistCreate,
 html:root #savedPlaylistCreate:disabled { display: none; }
 @media (min-width: 901px) {
