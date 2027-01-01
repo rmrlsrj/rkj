@@ -4038,6 +4038,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       deletedPlaylistIds = new Set();
       publicStatus = '공개 목록을 불러오는 중…';
       publicLoadFailed = false;
+      publicLoadCompleted = false;
       serverPlaylists = [];
       mineStatus = '';
       pendingLeave = null;
@@ -4396,6 +4397,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
           this.publicLoadFailed = true;
         } finally {
           this.loadingPublic = false;
+          this.publicLoadCompleted = true;
           if (this.refreshPublicAfterLoad) {
             this.refreshPublicAfterLoad = false;
             void this.loadPublic();
@@ -4673,11 +4675,13 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       renderBrowse(preservePosition = false) {
         const scrollTop = preservePosition ? this.results.scrollTop : 0;
         const focusedId = preservePosition ? document.activeElement?.dataset.playlistId : undefined;
-        const showPublicError = this.scope === 'public' && this.publicLoadFailed;
-        const error = showPublicError
+        const refreshing = this.loadingPublic && this.publicLoadCompleted;
+        const notice = this.scope !== 'public' ? '' : refreshing
+          ? '공개 목록을 새로고침하는 중…'
+          : this.publicLoadFailed
           ? '공개 목록을 불러오지 못했습니다. ‘공개 목록’을 눌러 다시 시도해 주세요.'
           : '';
-        if (this.publicError.textContent !== error) this.publicError.textContent = error;
+        if (this.publicError.textContent !== notice) this.publicError.textContent = notice;
 
         const queries = Utils.getSearchQueries(this.search.value);
         const lists = this.scope === 'mine' ? this.serverPlaylists : this.publicPlaylists;
@@ -4701,7 +4705,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         });
         if (this.scope === 'mine' && !this.accountId) {
           this.showEmpty(this.results, 'Google 로그인 후 내 플레이리스트를 볼 수 있습니다.');
-        } else if (matches.length === 0 && !showPublicError) {
+        } else if (matches.length === 0 && !notice) {
           const status = this.scope === 'mine' ? this.mineStatus : this.publicStatus;
           this.showEmpty(this.results, status || (this.scope === 'mine' && lists.length === 0
             ? '아직 만든 플레이리스트가 없습니다. 새로 만들어 보세요!'
