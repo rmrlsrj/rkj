@@ -34,6 +34,7 @@
     [data-streamer="kira"] { --accent-primary: var(--kira-primary); --accent-secondary: var(--kira-secondary); --accent-hover: var(--kira-hover); --accent-light: var(--kira-light); }
     [data-streamer="tenten"] { --accent-primary: var(--tenten-primary); --accent-secondary: var(--tenten-secondary); --accent-hover: var(--tenten-hover); --accent-light: var(--tenten-light); }
     [data-streamer="suya"] { --accent-primary: var(--suya-primary); --accent-secondary: var(--suya-secondary); --accent-hover: var(--suya-hover); --accent-light: var(--suya-light); }
+    [data-streamer="mayo"] { --accent-primary: #388567; --accent-secondary: #163e32; --accent-hover: #27654d; --accent-light: #e2f6ee; }
     [data-streamer="choke"] { --accent-primary: var(--choke-primary); --accent-secondary: var(--choke-secondary); --accent-hover: var(--choke-hover); --accent-light: var(--choke-light); }
     
     /* 텐텐 라이트모드 통계 전용 색상 */
@@ -150,17 +151,14 @@
     body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-color); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: background-color 0.3s ease, color 0.3s ease; }
     header { background-color: var(--panel-bg); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: background-color 0.3s ease, border-color 0.3s ease; }
     header h1 { font-size: 1.2rem; font-weight: 700; color: var(--text); }
-    .header-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    @media (max-width: 900px), (min-width: 901px) {
-      .header-controls { display: contents; }
-    }
+    .header-controls { display: contents; }
     .theme-toggle-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 4px; border-radius: 50%; transition: transform 0.2s; }
     .theme-toggle-btn:hover { transform: scale(1.1); }
     .streamer-nav, .tab-nav { display: flex; gap: 4px; background-color: var(--bg-color); padding: 4px; border-radius: 8px; border: 1px solid var(--border); flex-wrap: nowrap; }
     .streamer-btn, .tab-btn { flex: 0 0 auto; white-space: nowrap; }
     
     .streamer-btn { padding: 6px 14px; border-radius: 6px; border: none; background-color: transparent; color: var(--text-muted); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-    @media (max-width: 900px) {
+    @media (width < 901px) {
       header {
         display: grid;
         grid-template-columns: 1fr auto;
@@ -203,6 +201,8 @@
       .streamer-btn[data-streamer-target="tenten"]::after { content: "텐텐"; font-size: 0.85rem; }
       .streamer-btn[data-streamer-target="nao"]::after { content: "나오"; font-size: 0.85rem; }
       .streamer-btn[data-streamer-target="suya"]::after { content: "스야"; font-size: 0.85rem; }
+      .streamer-btn[data-streamer-target="mayo"]::after { content: "마요"; font-size: 0.85rem; }
+      .streamer-nav:has([data-streamer-target="mayo"]) { flex-wrap: wrap; }
       .streamer-btn[data-streamer-target="choke"]::after { content: "쵸케"; font-size: 0.85rem; }
 
       header .tab-btn {
@@ -325,7 +325,7 @@
     .search-wrapper { position: relative; width: 100%; display: flex; align-items: center; }
     .search-input { width: 100%; padding: 10px 36px 10px 14px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--panel-bg); color: var(--text); font-size: 0.9rem; outline: none; transition: border-color 0.2s, background-color 0.3s, color 0.3s; }
     .search-input:focus { border-color: var(--accent-primary); }
-    @media (max-width: 900px), (pointer: coarse) {
+    @media (width < 901px), (pointer: coarse) {
       /* Prevent iOS focus zoom without restricting pinch zoom. */
       input.search-input:not(#playlistEditorTitle) { font-size: max(16px, 0.9rem); }
     }
@@ -662,7 +662,7 @@
 
     .desktop-song-flow { display: none; }
 
-    @media (min-width: 901px), (hover: hover) and (pointer: fine) and (min-width: 700px) and (max-width: 900px) {
+    @media (min-width: 901px), (hover: hover) and (pointer: fine) and (min-width: 700px) and (width < 901px) {
       .now-playing-meta { display: flex; }
       /* 재생 탭이 열린 동안 모니터 한 화면 안에서만 구성 */
       body:has(#tab-player.active) {
@@ -854,8 +854,8 @@
       }
     }
 
-    /* 700~900px 마우스 화면만 별도 2열 배치를 사용한다. */
-    @media (hover: hover) and (pointer: fine) and (min-width: 700px) and (max-width: 900px) {
+    /* 700px 이상 901px 미만 마우스 화면만 별도 2열 배치를 사용한다. */
+    @media (hover: hover) and (pointer: fine) and (min-width: 700px) and (width < 901px) {
       .main-container {
         flex: 1 1 auto;
         width: 100%;
@@ -932,7 +932,7 @@ html:root[data-theme="dark"] {
   color: #c6c9d0;
   font-size: 12px;
 }
-@media (max-width: 900px) {
+@media (width < 901px) {
   .fan-notice { grid-area: 3 / 1 / 4 / -1; font-size: 11px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-width: 1050px) {
@@ -947,7 +947,7 @@ html:root[data-theme="dark"] {
 }
 .main-search-row { display: contents; }
 #mobileSongCount, #mainSortToggle { display: none; }
-@media (max-width: 699px), (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
+@media (width < 700px), (width < 901px) and (hover: none), (width < 901px) and (pointer: coarse) {
   .main-container:has(#panel-player:not([hidden]), #panel-playlists:not([hidden]) > #savedPlaylistsBrowse:not([hidden])) {
     padding: 10px;
     gap: 10px;
@@ -1046,7 +1046,7 @@ html:root #playlist .song-card {
   & > div:first-child:has(.song-date), & .song-info-sub { display: contents; }
   & .song-info-main { grid-column: 1 / -1; min-width: 0; }
   & .song-info-sub-viewport { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 900px) and (hover: none) {
+  @media (width < 901px) and (hover: none) {
     & .song-info-sub-viewport { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   }
   & .song-badge, & .song-date { align-self: center; }
@@ -1116,6 +1116,7 @@ html:root #playlist .song-card {
     & [data-streamer-target="tenten"] { --dot: #ee9896; }
     & [data-streamer-target="nao"] { --dot: #eab874; }
     & [data-streamer-target="suya"] { --dot: #b1a093; }
+    & [data-streamer-target="mayo"] { --dot: #62c69c; }
     & [data-streamer-target="choke"] { --dot: #82c5ec; }
     & .streamer-btn:is(.active,:hover), & #panel-player .filter-btn:is(.active,:hover),
     & #broadcastPanel button:is([aria-pressed="true"],:hover) {
@@ -1274,7 +1275,7 @@ html:root #playlist .song-card {
 
 /* D-03. The account iframe stays mounted in the original menu. */
 #libraryToggle, #libraryPrompt { display: none; }
-@media (max-width: 900px) {
+@media (width < 901px) {
   #panel-playlists:has(> :is(#savedPlaylistsDetail, #savedPlaylistsBrowse):not([hidden])) {
     padding: 10px;
     gap: 6px;
@@ -1449,7 +1450,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
 }
 @media screen {
   html:root[data-theme] {
-    @media (max-width: 900px) {
+    @media (width < 901px) {
       & #tab-stats {
         --gutter: 3vw;
         padding-top: 12px;
@@ -1712,6 +1713,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         <button class="streamer-btn" data-streamer-target="tenten">텐플라스텐 텐텐</button>
         <button class="streamer-btn" data-streamer-target="nao">아사미야 나오</button>
         <button class="streamer-btn" data-streamer-target="suya">코네코토 스야</button>
+        <button class="streamer-btn" data-streamer-target="mayo">미도미도 마요</button>
         <button class="streamer-btn" data-streamer-target="choke">치카치카 쵸케</button>
       </div>
       
@@ -2063,6 +2065,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       tenten: { name: '텐플라스텐 텐텐', dbId: '텐텐' },
       nao: { name: '아사미야 나오', dbId: '나오' },
       suya: { name: '코네코토 스야', dbId: '스야' },
+      mayo: { name: '미도미도 마요', dbId: '마요', pending: '미도미도 마요의 노래 타임스탬프를 준비하고 있어요.' },
       choke: { name: '치카치카 쵸케', dbId: '쵸케' }
     };
 
@@ -3506,6 +3509,17 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         inputEl.focus();
       }
 
+      showPending(msg) {
+        this.clearStatsSummary();
+        for (const list of [this.els.playlist, this.els.statsList]) {
+          const notice = document.createElement("div");
+          notice.className = "empty-state";
+          notice.textContent = msg;
+          list.replaceChildren(notice);
+        }
+        this.setEmptyNowPlaying();
+      }
+
       showError(msg) {
         this.clearStatsSummary();
         const emptyState = `<div class="empty-state" style="color: #e65c5c;">${Utils.escapeHtml(msg)}</div>`;
@@ -3997,8 +4011,8 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape') close(true);
         });
-        window.matchMedia('(max-width: 900px)').addEventListener('change', () => close());
-        window.matchMedia('(max-width: 699px)').addEventListener('change', () => close());
+        window.matchMedia('(width < 901px)').addEventListener('change', () => close());
+        window.matchMedia('(width < 700px)').addEventListener('change', () => close());
       }
 
       updateMainLangBtns(lang) {
@@ -4032,6 +4046,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       deletedPlaylistIds = new Set();
       publicStatus = '공개 목록을 불러오는 중…';
       publicLoadFailed = false;
+      publicLoadCompleted = false;
       serverPlaylists = [];
       mineStatus = '';
       pendingLeave = null;
@@ -4390,6 +4405,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
           this.publicLoadFailed = true;
         } finally {
           this.loadingPublic = false;
+          this.publicLoadCompleted = true;
           if (this.refreshPublicAfterLoad) {
             this.refreshPublicAfterLoad = false;
             void this.loadPublic();
@@ -4667,11 +4683,13 @@ html:root #savedPlaylistCreate:disabled { display: none; }
       renderBrowse(preservePosition = false) {
         const scrollTop = preservePosition ? this.results.scrollTop : 0;
         const focusedId = preservePosition ? document.activeElement?.dataset.playlistId : undefined;
-        const showPublicError = this.scope === 'public' && this.publicLoadFailed;
-        const error = showPublicError
+        const refreshing = this.loadingPublic && this.publicLoadCompleted;
+        const notice = this.scope !== 'public' ? '' : refreshing
+          ? '공개 목록을 새로고침하는 중…'
+          : this.publicLoadFailed
           ? '공개 목록을 불러오지 못했습니다. ‘공개 목록’을 눌러 다시 시도해 주세요.'
           : '';
-        if (this.publicError.textContent !== error) this.publicError.textContent = error;
+        if (this.publicError.textContent !== notice) this.publicError.textContent = notice;
 
         const queries = Utils.getSearchQueries(this.search.value);
         const lists = this.scope === 'mine' ? this.serverPlaylists : this.publicPlaylists;
@@ -4695,7 +4713,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         });
         if (this.scope === 'mine' && !this.accountId) {
           this.showEmpty(this.results, 'Google 로그인 후 내 플레이리스트를 볼 수 있습니다.');
-        } else if (matches.length === 0 && !showPublicError) {
+        } else if (matches.length === 0 && !notice) {
           const status = this.scope === 'mine' ? this.mineStatus : this.publicStatus;
           this.showEmpty(this.results, status || '조건에 맞는 플레이리스트가 없습니다.');
         }
@@ -5228,7 +5246,9 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         const songs = this.data.getStreamerSongs();
         if (songs.length === 0) {
           this.ui.populateVideoDropdowns(this.data.getUniqueMainVideos(), this.data.mainFilters.videoId, this.data.getUniqueVideos(), this.data.statsFilters.videoId);
-          this.ui.showError(`${STREAMER_MAP[this.data.streamerKey].name} 님의 기록이 아직 없습니다.`);
+          const pending = STREAMER_MAP[this.data.streamerKey].pending;
+          if (pending) this.ui.showPending(pending);
+          else this.ui.showError(`${STREAMER_MAP[this.data.streamerKey].name} 님의 기록이 아직 없습니다.`);
           if (this.ui.els.tabStats.classList.contains('active') && this.statsSubview === 'recap') this.renderRecap();
           return;
         }
@@ -5332,7 +5352,12 @@ html:root #savedPlaylistCreate:disabled { display: none; }
         if (this.statsSubview === 'recap' || this.dataStatus === 'loading' || this.dataStatus === 'error') return;
         // 전체 범위에서는 필터 변경과 지연된 검색도 멤버 선택 안내를 유지한다.
         if (this.data.mainScopeKey === 'ALL') return;
-        if (this.data.getStreamerSongs().length === 0) { this.ui.showError('집계할 데이터가 없습니다.'); return; }
+        if (this.data.getStreamerSongs().length === 0) {
+          const pending = STREAMER_MAP[this.data.streamerKey]?.pending;
+          if (pending) this.ui.showPending(pending);
+          else this.ui.showError('집계할 데이터가 없습니다.');
+          return;
+        }
         const list = this.data.getFilteredStats();
         this.closeStatsPlayback();
         this.ui.renderStatsList(list, this.toggleStatsPlayer.bind(this));
@@ -5381,6 +5406,7 @@ html:root #savedPlaylistCreate:disabled { display: none; }
           onCloseStatsPlayer: this.closeStatsPlayback.bind(this)
         });
         const key = this.data.mainScopeKey;
+        if (STREAMER_MAP[key]?.pending && !RecapPeriod.debutDate(key)) return display({ message: STREAMER_MAP[key].name + '의 노래 리캡을 준비하고 있어요.' });
         if (key === 'ALL' || !RecapPeriod.debutDate(key)) return display({ message: '노래 리캡을 보고 싶은 멤버를 선택해주세요!' });
         if (this.dataStatus === 'loading') return display({ message: '노래 기록을 불러오는 중입니다.' });
         if (this.dataStatus === 'error') return display({ message: '데이터베이스 연동 중 오류가 발생했습니다.' });
